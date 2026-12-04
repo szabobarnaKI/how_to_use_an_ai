@@ -1,0 +1,31 @@
+<h1>Certification and validation</h1>
+<p class="lede">Passing my own tests is not enough. This page shows how I check a Stata command against references it cannot influence (<a href="../principles.html#p5">principle 5</a>).</p>
+
+<h2 id="cscript">Certification scripts</h2>
+<p>Stata's own developers check their commands with <strong>certification scripts</strong>: do-files that run a command under many conditions and assert the results. Stata gives you the same tools:</p>
+<div class="codewrap"><pre><code>cscript "mycmd certification" adofile mycmd
+* known answer from an independent source
+mycmd y x
+assert reldif(r(b), 0.4321) &lt; 1e-8
+* error handling
+rcof "noisily mycmd y, nosuchoption" == 198
+* invariance: integer frequency weights must equal expanded data
+mycmd y x [fweight = w]
+scalar b_w = r(b)
+expand w
+mycmd y x
+assert reldif(r(b), b_w) &lt; 1e-10</code></pre></div>
+<div class="callout warn"><span class="label">Watch out</span><p><code>cscript</code> clears all global macros and closes open logs. Pass settings as locals, and start your own log after it.</p></div>
+
+<h2 id="sets">Quick and full sets</h2>
+<p>I keep a <strong>quick set</strong> (seconds) for every round and a <strong>full set</strong> before a release. One of my full sets runs for about an hour and a half, which is when <a href="notify.html"><code>ntfy</code></a> really earns its place.</p>
+
+<h2 id="external">External validation</h2>
+<ul>
+  <li>I compare with established Stata commands, R packages or published examples, using exactly the same observations (match to <code>e(sample)</code>). When point estimates differ, the cause is almost always the estimating equations or the sample, not the variance code.</li>
+  <li>Cheap exact checks catch a lot: constant strata, <code>stsplit</code> with constant covariates, integer weights vs. <code>expand</code>.</li>
+  <li>Simulations are judged against Monte Carlo error (about sd/√R), and rerun with a new seed before anything is called a bug.</li>
+  <li>An early dry run on a real dataset on my own computer once caught three bugs that the simulated test data had missed.</li>
+</ul>
+
+<p class="back"><a href="../stata.html">← Stata in practice</a></p>

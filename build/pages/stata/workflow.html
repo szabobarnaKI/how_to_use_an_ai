@@ -1,0 +1,26 @@
+<h1>A debugging round and long projects</h1>
+<p class="lede">What one round of work with the AI looks like once the <a href="testing.html">runner and test file</a> are in place, and how a project survives the switch to a new conversation.</p>
+
+<h2 id="loop">A typical debugging round</h2>
+<ol>
+  <li>I describe what the command should do. The AI reads the <a href="knowledge-base.html">knowledge base</a>, writes <code>mycmd.ado</code>, <code>mycmd.sthlp</code> and <code>test_mycmd.do</code>, and commits them to <code>ado/mycmd/</code>.</li>
+  <li>I type <code>do run_mycmd.do</code> in Stata and go back to other work.</li>
+  <li>My phone buzzes with a green tick or a red light. I type <em>"done, check the log"</em> in the chat.</li>
+  <li>The AI opens the newest log in <code>logs/mycmd/</code>, works out what went wrong, edits only what's needed, and commits.</li>
+  <li>Back to step 2, until every test passes.</li>
+</ol>
+<p>A round costs me a few seconds of typing. The conversation stays short because no code or logs are pasted into it, and the repository keeps a complete record of what was tested, when, and with which result.</p>
+
+<h2 id="handoff">Long projects: warnings and handoff notes</h2>
+<p>Some commands take weeks and many conversations. The automatic warning from <a href="../principles.html#p7">principle 7</a> tells me when a conversation is getting long enough for quality to suffer. Before we switch, the AI writes <code>ado/mycmd/mycmd_handoff.md</code> with:</p>
+<ul>
+  <li>the current file versions,</li>
+  <li>decisions and their reasons,</li>
+  <li>open and planned tasks,</li>
+  <li>failed diagnostics and dead ends,</li>
+  <li>the latest relevant logs,</li>
+</ul>
+<p>and it commits all working files. The next conversation starts with:</p>
+<div class="codewrap"><pre><code>Read ado/mycmd/mycmd_handoff.md and the Stata knowledge base, then continue with the open tasks.</code></pre></div>
+
+<p class="back"><a href="../stata.html">← Stata in practice</a></p>

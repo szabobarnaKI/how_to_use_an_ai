@@ -1,0 +1,34 @@
+<h1>Stata in practice</h1>
+<p class="lede">How I apply the <a href="principles.html">principles</a> when I write Stata ado-files with an AI assistant. These are the actual commands and file templates I use, so you can copy them and adapt them to your own setup.</p>
+
+<h2 id="background">My starting point</h2>
+<p>I work in Stata on a Windows computer managed by my institution. I can't install desktop AI apps, git, Python or similar tools, there is no shared Stata server, and PowerShell runs in a restricted mode. What I do have is Stata, a browser, and an AI assistant in the browser.</p>
+<p>The trick that made everything possible: <strong>Stata has Java built in</strong>, and Java can talk to GitHub over HTTPS. Since Stata 17 an ado-file can contain its Java code directly, in a <code>java:</code> block. Stata 16 can only call Java that is compiled into a separate <code>.jar</code> file (a Java plugin, called with <code>javacall</code>). That's how I built two small commands, <code>ghpull</code> and <code>ghlog</code>, with the AI. They do the fetching and reporting back from <a href="principles.html#p2">principle 2</a> entirely from inside Stata.</p>
+<p class="note">If <code>git</code> is allowed on your computer, you can use it instead and skip the transport commands. Everything else still applies.</p>
+
+<h2 id="setup">Setup</h2>
+<ul class="links">
+  <li><a href="stata/repository.html"><strong>Repository and token</strong></a> – a private GitHub repository as the shared mailbox, and a narrow access token for it.</li>
+</ul>
+
+<h2 id="tools">Tools</h2>
+<p>The four commands are published together as the <a href="https://github.com/szabobarnaKI/aiworkflow"><code>aiworkflow</code></a> package.</p>
+<ul class="links">
+  <li><a href="stata/ghlog.html"><strong>ghlog</strong></a> – send a log, a graph or any other file to the repository.</li>
+  <li><a href="stata/ghpull.html"><strong>ghpull</strong></a> – fetch the newest files from the repository and make Stata use them.</li>
+  <li><a href="stata/testing.html"><strong>The runner and the test file</strong></a> – one fixed do-file on my computer, and a test do-file that the AI keeps up to date.</li>
+  <li><a href="stata/notify.html"><strong>ntfy and alarm</strong></a> – a push notification to my phone, or a sound, when a run is finished. Then I can work on something else on my computer in the meantime, or just go and get a coffee, without missing that the test has finished.</li>
+</ul>
+
+<h2 id="working">Working</h2>
+<ul class="links">
+  <li><a href="stata/workflow.html"><strong>A debugging round and long projects</strong></a> – what one round looks like, and how handoff notes carry a project across conversations.</li>
+  <li><a href="stata/validation.html"><strong>Certification and validation</strong></a> – <code>cscript</code>, known answers, exact identities and comparison with other software.</li>
+  <li><a href="stata/knowledge-base.html"><strong>The knowledge base</strong></a> – how lessons are recorded, read automatically and updated at the end of each command.</li>
+</ul>
+
+<h2 id="publishing">Publishing</h2>
+<ul class="links">
+  <li><a href="stata/publishing.html"><strong>Publishing a finished command</strong></a> – version lines, AI disclosure, help files as PDF, and <code>net install</code> packages.</li>
+  <li><a href="ai-setup.html#stata"><strong>Stata add-on to the AI setup text</strong></a> – the standing instructions for Stata work.</li>
+</ul>

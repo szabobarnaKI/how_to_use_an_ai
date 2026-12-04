@@ -1,0 +1,29 @@
+<h1>Publishing a finished command</h1>
+<p class="lede">When a command is ready to share, I move it to a <strong>public</strong> repository and add the pieces below, following <a href="../principles.html#p8">principle 8</a>.</p>
+
+<h2 id="version">Version line</h2>
+<p>A version line at the top of the ado-file, and the same version in the help file:</p>
+<div class="codewrap"><pre><code>*! mycmd 1.0.0 28nov2026</code></pre></div>
+
+<h2 id="disclosure">AI disclosure</h2>
+<p>A section in the help file and the README, for example: <em>"This command was developed using substantial work from &lt;AI product&gt;, with human supervision."</em></p>
+
+<h2 id="pdf">Help file as PDF</h2>
+<p>A PDF of the help file, so people can read it on the web before installing:</p>
+<div class="codewrap"><pre><code>help mycmd
+translate @Viewer mycmd.pdf, translator(Viewer2pdf) logo(off) header(off) fontsize(8)</code></pre></div>
+<p>I wrapped this into a small command, <code>help2pdf</code>, which can put several help files into one PDF.</p>
+
+<h2 id="package">Package files</h2>
+<p><code>mycmd.pkg</code> and <code>stata.toc</code>, so users can install with:</p>
+<div class="codewrap"><pre><code>net install mycmd, from("https://raw.githubusercontent.com/&lt;user&gt;/&lt;repo&gt;/main/&lt;folder&gt;") replace</code></pre></div>
+
+<h2 id="rest">README, tests and licence</h2>
+<ul>
+  <li>A <strong>README</strong>: purpose, installation, a minimal example, options, stored results, the AI disclosure.</li>
+  <li>The <strong><a href="validation.html">certification script</a></strong>, so others can check the command themselves.</li>
+  <li>A <strong>licence</strong>.</li>
+  <li>Once you publish updates, a plain-text <strong>release history</strong> listing what changed in each version.</li>
+</ul>
+
+<p class="back"><a href="../stata.html">← Stata in practice</a></p>

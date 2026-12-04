@@ -1,0 +1,217 @@
+<h1>Working with AI on research code: what I have learned so far</h1>
+<p class="lede">I am a researcher, not a software engineer. An AI assistant has become my discussion partner for statistics and a co-developer of quite a few Stata commands. This is what I would have liked someone to tell me at the start. Unfamiliar terms are explained in the <a href="glossary.html">glossary</a>.</p>
+
+<!-- ============================================================ -->
+<h2 id="hello">Why I am writing this</h2>
+<p>When I started using AI for research work, I did what most people do. I typed a question into a chat, copied the code it gave me into my statistics software, ran it, and pasted the error message back. It worked, more or less. But it was slow, it was tiring, and long conversations kept falling apart. The AI forgot what we had agreed an hour earlier, suggested a fix we had already tried, or confidently explained a behaviour of my software that turned out not to exist.</p>
+<p>Bit by bit, mostly by making mistakes, I built a way of working that fixes most of this. None of it needs special skills or expensive tools. A free GitHub account, a few small helper programs and some good habits are enough. I am sharing it in the hope that it saves you some of the detours I took.</p>
+<p>This page describes the <strong>principles</strong>. They don't depend on which AI you use (ChatGPT, Claude, Gemini, Copilot or something else) or on which language you write in. I have used them for statistical analysis, and they work just as well for a Python package or a mobile app. The page <a href="stata.html">Stata in practice</a> shows the concrete version I use every day for developing Stata commands.</p>
+
+<p>Although the text below might seem too long and complex, it is worth reading. Do not be afraid if you don't understand every single point, and don't think you have to remember all of this every time you write something to your AI. If you follow these principles and take the time to make the setups for yourself, the only thing you need at the end is to discuss with the AI what you need, and click &ldquo;Run&rdquo; once in a while. If it seems too difficult to set up the workflow environment presented below, your AI of choice can guide you through the whole process, in your native language.</p>
+
+<!-- ============================================================ -->
+<h2 id="where">Where AI may help</h2>
+<p>Code is only one of several fields where an AI assistant may be useful in research:</p>
+<ul>
+  <li><strong>Choosing methods</strong> – discussing which models fit the research question and data, and what each assumes.</li>
+  <li><strong>Analysis plans</strong> – drafting and stress-testing a statistical analysis plan before the results are seen.</li>
+  <li><strong>Writing code</strong> – from small data-cleaning steps to complete new commands with help files.</li>
+  <li><strong>Reviewing code</strong> – a second pair of eyes on code written by people.</li>
+  <li><strong>Checking the manuscript</strong> – whether the methods and results text matches what the analysis actually did.</li>
+</ul>
+<p>In all of these, AI output is a draft to be checked: references must be looked up, and code is not trusted until it has run and passed tests.</p>
+
+<!-- ============================================================ -->
+<h2 id="rules">The ground rules I keep</h2>
+<div class="callout warn">
+  <span class="label">Data protection comes first</span>
+  <p>I never give an AI service identifiable or sensitive personal data. No patient data, no registry extracts, no trial data, unless my institution has explicitly approved that service for exactly that use. I develop and test code on <strong>simulated data</strong> with the same structure, and run the finished code on the real data on my own computer. Anything that leaves my computer, such as test logs, must not contain individual-level records.</p>
+</div>
+<ul>
+  <li><strong>I stay responsible.</strong> The AI helps; the choices, the interpretation and the final code are mine.</li>
+  <li><strong>Trust, but verify.</strong> I treat AI output like a draft from a talented but overconfident colleague.</li>
+  <li><strong>I follow local rules.</strong> Institutions and journals have AI policies, and they keep changing. It's worth checking which tools you may use, for which data, and how use must be disclosed.</li>
+  <li><strong>I keep a trail.</strong> Plans, code and test logs are saved and dated. With the workflow below this happens by itself.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="levels">How much can be automated, and why plain chat gets expensive</h2>
+<p>How much of the work the AI can do on its own depends on three things: your own preferences, your institution's IT rules, and what your AI tool can do. My work computer doesn't let me install desktop AI apps or developer tools, and there is no shared analysis server. You may be in a similar position. Here is roughly how the options compare:</p>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Level</th><th>What it looks like</th><th>Who runs the code</th><th>Catch</th></tr></thead>
+<tbody>
+<tr><td><strong>1. Plain chat</strong></td><td>Copy code out, run it, paste output back in.</td><td>You, by hand</td><td>Works everywhere, but slow and uses up the conversation quickly.</td></tr>
+<tr><td><strong>2. Chat + repository bridge</strong></td><td>The AI writes files to a private repository; one command on your computer fetches them, runs the tests and sends the log back.</td><td>You, one command per round</td><td>Needs a free GitHub account and internet access from your software. <em>This is my workflow.</em></td></tr>
+<tr><td><strong>3. Desktop / editor assistant</strong></td><td>The AI reads and writes files on your computer directly.</td><td>You or the AI</td><td>Needs installation rights.</td></tr>
+<tr><td><strong>4. Coding agent</strong></td><td>The AI edits, runs and re-runs code until the tests pass.</td><td>The AI</td><td>Needs a machine where the AI may run your software; licences and data rules apply.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="cost">The hidden cost of copy and paste</h3>
+<p>An AI conversation has a limited working memory, called the <strong>context window</strong>. Everything counts against it: your messages, the AI's answers, every file it writes and every log you paste in. In a copy-and-paste debugging loop, each round adds the whole script (often hundreds of lines) and a long output. After five or ten rounds, the conversation is full of old versions of the same code.</p>
+<p>The problem starts well before the window is completely full. As a conversation grows, the quality of the answers drops: early decisions get less attention, fixes that already failed come back, and the agreed design starts to drift. The answers sound just as confident, which is what makes this hard to notice. Keeping conversations short and focused is therefore not only about convenience. It directly affects the quality of the code.</p>
+
+<!-- ============================================================ -->
+<h2 id="principles">The principles behind my workflow</h2>
+<p>Here is the core of this page: eight principles, each with the reason it exists. On the <a href="stata.html">Stata in practice</a> page you can see what each one looks like in Stata. At the end of this page I show how the same principles carry over to <a href="#app">a mobile app</a>.</p>
+
+<figure>
+<svg viewBox="0 0 760 300" width="100%" role="img" aria-label="Diagram: the AI writes code to a private repository; your computer fetches it, runs the tests and sends the log back; the AI reads the log and improves the code.">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1565a8"/></marker></defs>
+  <rect x="20" y="95" width="190" height="110" rx="10" fill="none" stroke="#1565a8" stroke-width="2"/>
+  <text x="115" y="130" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor">AI assistant</text>
+  <text x="115" y="154" text-anchor="middle" font-size="12.5" fill="#6c757d">writes code and tests</text>
+  <text x="115" y="173" text-anchor="middle" font-size="12.5" fill="#6c757d">reads logs, fixes bugs</text>
+  <text x="115" y="192" text-anchor="middle" font-size="12.5" fill="#6c757d">keeps the knowledge base</text>
+  <rect x="285" y="95" width="190" height="110" rx="10" fill="none" stroke="#1565a8" stroke-width="2"/>
+  <text x="380" y="130" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor">Private repository</text>
+  <text x="380" y="154" text-anchor="middle" font-size="12.5" fill="#6c757d">code + tests</text>
+  <text x="380" y="173" text-anchor="middle" font-size="12.5" fill="#6c757d">test logs</text>
+  <text x="380" y="192" text-anchor="middle" font-size="12.5" fill="#6c757d">knowledge + handoffs</text>
+  <rect x="550" y="95" width="190" height="110" rx="10" fill="none" stroke="#1565a8" stroke-width="2"/>
+  <text x="645" y="130" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor">Your computer</text>
+  <text x="645" y="154" text-anchor="middle" font-size="12.5" fill="#6c757d">runner script:</text>
+  <text x="645" y="173" text-anchor="middle" font-size="12.5" fill="#6c757d">fetch → test → report</text>
+  <text x="645" y="192" text-anchor="middle" font-size="12.5" fill="#6c757d">→ notify you</text>
+  <path d="M210,125 L283,125" stroke="#1565a8" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="246" y="115" text-anchor="middle" font-size="12" fill="#1565a8">① commit</text>
+  <path d="M475,125 L548,125" stroke="#1565a8" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="511" y="115" text-anchor="middle" font-size="12" fill="#1565a8">② fetch</text>
+  <path d="M548,178 L477,178" stroke="#1565a8" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="511" y="198" text-anchor="middle" font-size="12" fill="#1565a8">④ upload log</text>
+  <path d="M283,178 L212,178" stroke="#1565a8" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="246" y="198" text-anchor="middle" font-size="12" fill="#1565a8">⑤ read log</text>
+  <text x="645" y="245" text-anchor="middle" font-size="12" fill="#1565a8">③ tests run, phone buzzes</text>
+  <text x="380" y="60" text-anchor="middle" font-size="13" fill="#6c757d">All I type in the chat: “done, check the log”</text>
+  <text x="380" y="285" text-anchor="middle" font-size="12.5" fill="#6c757d">Repeat until every test passes. Nothing is copied or pasted by hand.</text>
+</svg>
+<figcaption>The repository works as a shared mailbox between the AI and the computer that runs the code. Real data never leave your computer; only code, documentation and logs from tests on simulated data pass through it.</figcaption>
+</figure>
+
+<h3 id="p1">1. Give the AI and your computer a shared mailbox</h3>
+<p>The single most helpful change I made was to stop moving code and output through the chat. Instead, both sides use a <strong>private online repository</strong> (I use GitHub; GitLab or similar would work too). A repository is a project folder with a complete version history: every change is saved as a dated <em>commit</em>, and every old version can be recovered.</p>
+<p>The AI commits code there. My computer fetches the code from there and sends the results back there. The chat only carries the conversation itself: what we want, what went wrong, what we decided. That keeps conversations short and the AI sharp.</p>
+<p>I keep a simple layout with one folder for code per project, one for logs, and one for a knowledge base (sort of a dictionary of what the AI does not know by default, but what we have learned from the mistakes made):</p>
+<div class="codewrap"><pre><code>my-ai-workspace/          (private)
+├── code/&lt;project&gt;/       source, documentation, tests, handoff note
+├── logs/&lt;project&gt;/       test logs, screenshots, exported figures
+└── knowledge/            lessons learned (principle 6)</code></pre></div>
+<p>The AI needs access to the repository. Many AI services offer a GitHub connector or integration. Allow it for this one repository only. If your AI can only <em>read</em> GitHub, it can still give you complete files to upload through GitHub's web page. That is still far lighter than pasting logs back and forth.</p>
+
+<h3 id="p2">2. One command to fetch, one command to report back</h3>
+<p>On the computer side you need two small tools: one that <strong>fetches the newest files</strong> from the repository and makes sure your software uses them (not an old copy still loaded in memory), and one that <strong>uploads the result</strong>, usually a log file, back to the repository. If you are allowed to use <code>git</code>, then <code>git pull</code> and <code>git push</code> do the job. My work computer doesn't allow git, so I wrote small helper commands inside Stata itself (<a href="stata/ghpull.html"><code>ghpull</code></a> and <a href="stata/ghlog.html"><code>ghlog</code></a>). If you use some other coding language, you can ask the AI of your choice to create similar solutions that fit your software environment.</p>
+<p>Both tools need permission to access your private repository. On GitHub this is a <strong>personal access token</strong>, a long password-like key. Make it as narrow as possible: one repository, permission only to read and write its contents, and an expiry date.</p>
+<div class="callout warn">
+  <span class="label">Treat the token like a password</span>
+  <p>Store it in a separate file or an environment variable on your computer. Never put it inside a script, never commit it to the repository, and never paste it into an AI chat. If it leaks, delete it on GitHub and create a new one.</p>
+</div>
+
+<h3 id="p3">3. Tests that say clearly whether the code works, and always report back</h3>
+<p>"Run it and see" is not a test. A test states what the right answer is and checks it automatically. For example: <em>this dataset has 74 rows; this estimate equals 1.234 to six decimals; this wrong input gives that error message; sorting the data differently changes nothing.</em></p>
+<p>I split the testing into two files with different jobs:</p>
+<div class="tablewrap">
+<table>
+<thead><tr><th>File</th><th>Lives</th><th>Changes</th><th>Job</th></tr></thead>
+<tbody>
+<tr><td><strong>Runner</strong></td><td>Only on my computer</td><td>Written once</td><td>Fetch the newest files, make sure they are loaded, start the test file.</td></tr>
+<tr><td><strong>Test file</strong></td><td>In the repository</td><td>Updated by the AI</td><td>Run all tests, record failures without stopping, write a log, upload it, notify me.</td></tr>
+</tbody>
+</table>
+</div>
+<p>A few habits made my test logs much more useful:</p>
+<ul>
+  <li>Start the log by printing <strong>which version of the code is actually loaded</strong>. Many "but I fixed that!" moments were simply an old copy still in memory.</li>
+  <li>Run each test so that one failure doesn't stop the others, and print a list of failed tests at the end.</li>
+  <li>Upload the log <strong>even when tests fail</strong>. That is when the AI needs it most. A failed upload must not hide the test result either.</li>
+  <li>Print the software version and operating system, but nothing private: no licence numbers, user names or data.</li>
+  <li>For anything visual (figures, app screens), export an image and upload it too. A text log never shows a squashed legend.</li>
+</ul>
+
+<h3 id="p4">4. Let the computer tell you when it is done</h3>
+<p>Validation runs, simulations and builds can take minutes to hours. Instead of watching the screen, I have my code send a <strong>push notification to my phone</strong> when it finishes, using the free service <a href="https://ntfy.sh">ntfy.sh</a>. It needs no account: you install the app, subscribe to a topic name you invent, and send a message to that topic from your code. On the public server anyone who knows the topic name can read the messages, so pick a hard-to-guess name and never send anything confidential. When I'm at my desk anyway, a simple sound works too.</p>
+
+<h3 id="p5">5. Validate against things the AI cannot influence</h3>
+<p>Passing my own tests shows that the code does what <em>I think</em> it should. It doesn't show that this is statistically correct, and an AI that wrote the code is not an independent judge of it. So I add references the code cannot bend:</p>
+<ul>
+  <li><strong>Another implementation.</strong> The same model in an established package or another language. Tiny differences (around 1e-6) are rounding; larger ones usually mean a different sample, a different default or different estimating equations. Make sure both use exactly the same observations.</li>
+  <li><strong>Published numbers.</strong> Reproduce a worked example from a textbook or methods paper.</li>
+  <li><strong>Mathematical identities.</strong> Results that must not change: integer weights vs. duplicated rows, a constant stratum, splitting time with constant covariates.</li>
+  <li><strong>Simulation.</strong> Data generated with known true values, with bias and confidence-interval coverage checked over many repetitions. Before calling something a bug, check whether it is within Monte Carlo error, and rerun with another seed.</li>
+  <li><strong>Real data, early.</strong> A trial run on a real dataset (on your own computer) catches oddities that simulated data never contain.</li>
+</ul>
+<p>I keep a <strong>quick set</strong> of tests for every round of debugging and a <strong>full set</strong> before each release. Many software developers call the full set a <em>certification script</em>.</p>
+
+<h3 id="p6">6. Keep a knowledge base so the AI doesn't repeat mistakes</h3>
+<p>This one surprised me most. Every language has quirks: undocumented behaviour, version differences, things your IT department blocks. By default an AI doesn't remember earlier conversations, so it rediscovers the same quirks again and again, at your expense. My solution is a small <strong>knowledge base</strong>: a few text files where every lesson goes in as one line, in a fixed format:</p>
+<div class="codewrap"><pre><code>behaviour -&gt; what to do (project where it was learned; confirmed in log | believed)</code></pre></div>
+<p>There is an <strong>index file</strong> that lists the topic files (syntax, graphics, testing, IT restrictions, …), and separate notes per project with the details behind each lesson. The tag at the end matters: an AI states guesses as confidently as facts, so only lessons that were actually seen in a log count as <em>confirmed</em>.</p>
+<p>Two habits keep it alive:</p>
+<ul>
+  <li><strong>It is read automatically.</strong> A standing instruction in the AI's persistent settings (called memory, custom instructions or project instructions, depending on the product) says: <em>before writing or editing code, read the knowledge-base index and the relevant sections, and apply them.</em> I don't have to remind it.</li>
+  <li><strong>It is updated at the end of every project.</strong> When a piece of code is finished, the AI reminds me to do a <em>learn-from-mistakes review</em>: go through the conversation and logs, and add every general lesson to the right section. Then we delete superseded logs, keeping the final passing run.</li>
+</ul>
+<p>Where you keep it depends on your AI. Its built-in memory works, and so does a folder in your repository. The repository version works with any assistant that can read GitHub, and it moves with you if you change products. Personally, I recommend using a GitHub repository. At the start, the AI's built-in memory is sufficient, but as you work with the AI, you are going to fill it very fast.</p>
+
+<h3 id="p7">7. Get warned before the conversation gets too long</h3>
+<p>Remember the hidden cost of long chats? I don't rely on noticing it myself. A standing instruction asks the AI to <strong>warn me on its own</strong> whenever a task would be better continued in a new conversation, <em>before</em> answer quality is likely to suffer, not after. The warning comes with a plan for what to save, so the new conversation doesn't start from zero:</p>
+<div class="codewrap"><pre><code>Warn me whenever a task seems more suitable for a new conversation because of context or length
+limits (before answer quality is likely to degrade, not after). With the warning, recommend how to
+preserve discoveries, decisions, incomplete and planned tasks, failed diagnostics and unsuccessful
+branches, so that the next conversation does not redo them. Prefer saving files and notes in the
+repository (or your persistent memory) over summaries that exist only in the chat.</code></pre></div>
+<p>In practice it is a short note at the end of an answer, something like: <em>"This conversation is getting long; I suggest we continue in a new one. I'll update the handoff note and commit the files first. Start the new chat with: …"</em> The <strong>handoff note</strong> is a short file in the project folder that lists the current state and file versions, the decisions and why we made them, open tasks, failed attempts and dead ends, and which logs are the latest. The new conversation reads it and carries on as if nothing had happened.</p>
+<div class="callout">
+  <span class="label">Why bother?</span>
+  <p>Without such an instruction, most assistants just keep answering until they hit a hard limit, and some quietly drop older parts of the conversation. The warning turns that hidden risk into a planned, two-minute step.</p>
+</div>
+
+<h3 id="p8">8. Document honestly, and make the documentation easy to find</h3>
+<p>When I publish code, I want others to know what it does, how it was made, and whether it is what they are looking for, before they install anything.</p>
+<ul>
+  <li><strong>An AI disclosure statement</strong> in the documentation, the README and the code header. For example: <em>"This code was developed with substantial assistance from &lt;AI product and model&gt; under human supervision. The author specified the methods, reviewed the code, validated the results against &lt;references&gt;, and takes full responsibility for it."</em> Adjust it to what the AI actually did, and follow journal or institutional rules where they exist.</li>
+  <li><strong>Documentation in PDF as well</strong>, not only in the software's own help format. Stata's SMCL, R's Rd files or Python docstrings are only comfortable to read once the package is installed. A PDF can be read by anyone, in any browser.</li>
+  <li><strong>Version number and date</strong>, a README with a minimal example, a licence, and the test or certification script, so others can check the code themselves.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="app">The same principles in other settings, even a mobile app</h2>
+<p>Nothing above is specific to statistics. To show this, here is how the eight principles look in three very different situations:</p>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Principle</th><th><a href="stata.html">Stata ado-file</a></th><th>R or Python package</th><th>Mobile app</th></tr></thead>
+<tbody>
+<tr><td>1. Shared mailbox</td><td>Private GitHub repository</td><td>Private repository</td><td>Private repository</td></tr>
+<tr><td>2. Fetch / report back</td><td><code>ghpull</code> / <code>ghlog</code> (Stata commands)</td><td><code>git pull</code> / <code>git push</code>, or a small API script</td><td>A cloud build service (e.g. GitHub Actions) builds every commit and saves the build log in the repository</td></tr>
+<tr><td>3. Tests that report</td><td>Test do-file with assertions</td><td><code>testthat</code> / <code>pytest</code></td><td>Unit tests + UI tests on an emulator; screenshots saved as images</td></tr>
+<tr><td>4. Notification</td><td><code>ntfy</code>, <code>alarm</code></td><td>A POST request to ntfy</td><td>Build service sends an ntfy message when the build finishes</td></tr>
+<tr><td>5. Independent validation</td><td>Other software, published results, cscripts</td><td>Same</td><td>Testing on real devices and OS versions; beta testers</td></tr>
+<tr><td>6. Knowledge base</td><td>Stata/Mata quirks</td><td>Language/package quirks</td><td>Platform quirks: permissions, build-tool versions, store rules</td></tr>
+<tr><td>7. Length warning + handoffs</td><td colspan="3">Identical everywhere</td></tr>
+<tr><td>8. Honest, readable docs</td><td>SMCL + PDF help</td><td>Rd/docstrings + PDF / website</td><td>README, privacy policy, store description, AI disclosure</td></tr>
+</tbody>
+</table>
+</div>
+<p>For the mobile app, the "runner" is the build service, so the loop needs even less of your time. The AI commits a change, the service builds the app and runs the tests on an emulator, the log and screenshots land in the repository, your phone buzzes, and the AI reads the result. You test on a real phone when a version is worth trying.</p>
+
+<!-- ============================================================ -->
+<h2 id="start">Getting started: a weekend plan</h2>
+<ol class="steps">
+  <li><strong>Create a private repository</strong> with the three folders above, and a fine-grained access token for it (one repository, contents read and write, with an expiry date).</li>
+  <li><strong>Connect your AI</strong> to the repository, if your AI offers a GitHub connector.</li>
+  <li><strong>Paste the <a href="ai-setup.html">setup text</a></strong> into your AI's persistent instructions.</li>
+  <li><strong>Make fetch and report-back work</strong> in your language: <code>git</code> if you may use it; otherwise let the AI help you write two small helpers as your first project (that is exactly how mine came about).</li>
+  <li><strong>Pick a small real task</strong> and go through the loop once: code, test file, runner, log, fix.</li>
+  <li><strong>Start the knowledge base</strong> with the first surprise you hit. It grows by itself from there.</li>
+</ol>
+
+<!-- ============================================================ -->
+<h2 id="next">Your next step</h2>
+<div class="callout"><span class="label">Where to go from here</span>
+<ul>
+  <li><strong>If you work in R, Python, SAS, SPSS or any software other than Stata:</strong> start with the <a href="ai-setup.html#general"><strong>general AI setup text</strong></a>. Paste it into your AI's persistent instructions, then ask the AI to guide you through the weekend plan above, including the fetch and report-back helpers for your own software.</li>
+  <li><strong>If you work in Stata:</strong> continue with <a href="stata.html"><strong>Stata in practice</strong></a>, which has ready-made commands and templates, and add the <a href="ai-setup.html#stata">Stata add-on</a> to the setup text.</li>
+</ul>
+<p>Unfamiliar terms are explained in the <a href="glossary.html">glossary</a>.</p>
+</div>

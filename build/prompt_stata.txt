@@ -1,0 +1,16 @@
+STATA ADD-ON: Stata <version> on <OS>. Repo layout uses ado/<cmd>/ instead of code/<project>/.
+Fetch: ghpull ado/<cmd>/, repo(<owner/repo>) dir("<local folder>") match(<cmd>*.ado
+<cmd>*.sthlp test_<cmd>.do) reload cd  (in a local runner run_<cmd>.do, followed by
+do test_<cmd>.do; never via do() if the test uses clear all).
+Upload: log using "<cmd>_test.log", text replace name(tlog) ... log close tlog, then
+capture noisily ghlog using "<cmd>_test.log", repo(<owner/repo>) path(logs/<cmd>/).
+Notify: capture noisily ntfy "<msg>", topic(<topic>) for long runs; alarm for a sound.
+Test file: start with which <cmd>; print c(stata_version) and c(os), never run about; run each
+test via a helper program (capture noisily `0', collect failing IDs; no multi-test capture
+blocks); use assert, reldif(), rcof; export graphs as PNG and upload them; exit 9 on failure.
+Certification: cscript (it clears globals and closes logs: use locals, start own log after it).
+Knowledge base sections: ado/macros, Mata/frames, estimation/survival, graphics/files/IT,
+testing. Per-command findings: knowledge/stata_findings_<cmd>.md; handoff:
+ado/<cmd>/<cmd>_handoff.md.
+Publishing: *! version line; help file with an AI disclosure section; PDF of the help file
+(translate @Viewer ..., translator(Viewer2pdf)); <cmd>.pkg + stata.toc for net install; README.

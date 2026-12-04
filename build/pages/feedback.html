@@ -1,0 +1,24 @@
+<h1>Feedback</h1>
+<p class="lede">Comments, corrections and questions are welcome. Your message goes straight to my inbox, and I reply to the email address you give.</p>
+
+<form class="fbform" id="fbform" action="https://api.web3forms.com/submit" method="POST">
+  <input type="hidden" name="access_key" value="@@FORMKEY@@">
+  <input type="hidden" name="subject" value="Website feedback">
+  <input type="hidden" name="from_name" value="Website feedback form">
+  <input type="hidden" name="page" id="fbpage" value="">
+  <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+  <label for="fbname">Name</label>
+  <input type="text" id="fbname" name="name" required maxlength="100" autocomplete="name">
+
+  <label for="fbemail">Email address</label>
+  <input type="email" id="fbemail" name="email" required maxlength="200" autocomplete="email">
+
+  <label for="fbmsg">Message</label>
+  <textarea id="fbmsg" name="message" required rows="8" maxlength="5000"></textarea>
+
+  <button type="submit" class="send">Send</button>
+  <p class="fbresult" id="fbresult" role="status" aria-live="polite"></p>
+</form>
+
+<p class="note">Your name and email address are used only to reply to you. The form is delivered by the <a href="https://web3forms.com/">Web3Forms</a> service, which forwards the message to me by email.</p>

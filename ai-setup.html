@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI setup text – Working with AI on research code</title>
+<meta name="description" content="Standing instructions for any AI assistant, with a Stata add-on.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Code+Pro&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffffff; --nav:#f8f9fa; --text:#343a40; --muted:#6c757d; --line:#dee2e6;
+  --accent:#2780e3; --accent-soft:#eef5fd; --warn:#b35c00; --warn-soft:#fff6ec;
+  --code-bg:#f6f8fa; --code-text:#24292f; --nav-h:56px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#1b1e22; --nav:#212529; --text:#e3e5e8; --muted:#a1a9b1; --line:#343a40;
+    --accent:#6eb0f5; --accent-soft:#1d2a38; --warn:#f0b46a; --warn-soft:#2c2417;
+    --code-bg:#24282d; --code-text:#e2e4e6;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav-h) + 16px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 "Source Sans 3","Segoe UI",Roboto,Arial,sans-serif}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+code,pre{font-family:"Source Code Pro",Consolas,Menlo,monospace;font-size:.86em}
+code{color:#9a1b4b}
+@media (prefers-color-scheme: dark){code{color:#ff9db5}}
+pre{background:var(--code-bg);color:var(--code-text);padding:.9em 1.1em;border-radius:4px;overflow-x:auto;line-height:1.5;margin:0}
+pre code{font-size:1em;color:inherit}
+.codewrap{position:relative;margin:.8em 0 1.2em}
+.btn{position:absolute;top:.4em;right:.4em;font:600 .72rem "Source Sans 3",Arial,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:4px;padding:.15em .55em;cursor:pointer;opacity:0;transition:opacity .15s}
+.codewrap:hover .btn,.btn:focus{opacity:.85}
+@media (hover:none){.btn{opacity:.85}.codewrap pre{padding-top:2em}}
+.btn:hover{opacity:1;color:var(--accent);border-color:var(--accent)}
+/* top bar */
+.topnav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);background:var(--nav);border-bottom:1px solid var(--line);z-index:10;display:flex;align-items:center;gap:2rem;padding:0 1.6rem}
+.brand{font-weight:600;font-size:1.15rem;color:var(--text);white-space:nowrap}
+.brand:hover{text-decoration:none;color:var(--accent)}
+.topnav ul{list-style:none;display:flex;gap:1.4rem;margin:0;padding:0}
+.topnav ul a{color:var(--muted);font-size:.95rem}
+.topnav ul a:hover,.topnav ul a.active{color:var(--text);text-decoration:none}
+.topnav ul a.active{font-weight:600}
+/* page + "On this page" */
+.layout{display:grid;grid-template-columns:minmax(0,800px) 220px;justify-content:center;gap:3rem;padding:var(--nav-h) 1.5rem 0}
+main{padding:2rem 0 4rem;min-width:0}
+.toc-right{position:sticky;top:var(--nav-h);align-self:start;max-height:calc(100vh - var(--nav-h));overflow:auto;padding:2.2rem 0 1rem;font-size:.85rem}
+.toc-right p{font-weight:600;margin:0 0 .5rem}
+.toc-right ul{list-style:none;margin:0;padding:0;border-left:1px solid var(--line)}
+.toc-right a{display:block;color:var(--muted);padding:.15rem .8rem;margin-left:-1px;border-left:2px solid transparent;line-height:1.35}
+.toc-right a.sub{padding-left:1.6rem}
+.toc-right a:hover{color:var(--accent);text-decoration:none}
+.toc-right a.active{color:var(--accent);border-left-color:var(--accent)}
+.toc-right.empty{visibility:hidden}
+h1{font-size:2.1rem;line-height:1.2;margin:.4rem 0 .6rem;font-weight:600}
+.lede{font-size:1.08rem;color:var(--muted);margin:0 0 2rem}
+h2{font-size:1.6rem;margin:2.4rem 0 .7rem;font-weight:600;padding-bottom:.25rem;border-bottom:1px solid var(--line)}
+h3{font-size:1.25rem;margin:1.8rem 0 .5rem;font-weight:600}
+h4{font-size:1.05rem;margin:1.4rem 0 .4rem;font-weight:600}
+main ul,main ol{padding-left:1.5rem}
+main li{margin:.25em 0}
+ul.links{padding-left:1.3rem}
+ul.links li{margin:.35em 0}
+/* callouts and quiet notes */
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);padding:.75em 1.1em;border-radius:0 4px 4px 0;margin:1.2em 0}
+.callout.warn{border-color:var(--warn);background:var(--warn-soft)}
+.callout .label{display:block;font-weight:700;margin-bottom:.25em}
+.callout.warn .label{color:var(--warn)}
+.callout p:last-child,.callout ul:last-child,.callout .codewrap:last-child{margin-bottom:0}
+.callout p:first-of-type{margin-top:0}
+.callout pre{background:var(--bg)}
+.note{color:var(--muted);font-style:italic}
+table{border-collapse:collapse;width:100%;font-size:.92rem;margin:1em 0 1.4em;line-height:1.45}
+th,td{border-bottom:1px solid var(--line);padding:.5em .6em;text-align:left;vertical-align:top}
+th{font-weight:600;border-bottom-width:2px}
+.tablewrap{overflow-x:auto}
+figure{margin:1.6em 0}
+figcaption{font-size:.88rem;color:var(--muted);margin-top:.4em}
+svg text{font-family:"Source Sans 3","Segoe UI",Arial,sans-serif}
+dl.gloss dt{font-weight:700;margin-top:.8em}
+dl.gloss dd{margin:.1em 0 0 0}
+.back{margin-top:2.5rem}
+footer{border-top:1px solid var(--line);margin-top:3.5rem;padding-top:1rem;font-size:.86rem;color:var(--muted)}
+@media (max-width:1100px){.layout{grid-template-columns:minmax(0,800px)}.toc-right{display:none}}
+@media (max-width:760px){
+  .topnav{gap:1rem;padding:0 1rem;overflow-x:auto}.topnav ul{gap:1rem}.topnav ul a{font-size:.88rem}
+  .layout{padding:var(--nav-h) 1.1rem 0} main{padding-top:1.4rem} h1{font-size:1.7rem}
+}
+.topnav ul a{white-space:nowrap}
+@media (max-width:600px){
+  :root{--nav-h:80px}
+  .topnav{flex-direction:column;align-items:flex-start;justify-content:center;gap:.25rem}
+  .brand{font-size:1.05rem}
+}
+@media print{.topnav,.toc-right,.btn{display:none}.layout{display:block;padding:0}main{padding:0}}
+/* feedback form */
+.fbform{display:grid;gap:.35rem;max-width:560px;margin:1rem 0 1.5rem}
+.fbform label{font-weight:600;margin-top:.6rem}
+.fbform input[type=text],.fbform input[type=email],.fbform textarea{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:.45em .6em;width:100%}
+.fbform textarea{resize:vertical;min-height:9em}
+.fbform input:focus,.fbform textarea:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+.fbform .hp{display:none}
+.fbform .send{justify-self:start;margin-top:.9rem;font:600 .95rem "Source Sans 3",Arial,sans-serif;background:var(--accent);color:#fff;border:0;border-radius:4px;padding:.5em 1.4em;cursor:pointer}
+.fbform .send:hover{filter:brightness(1.08)}
+.fbform .send:disabled{opacity:.55;cursor:default}
+@media (prefers-color-scheme: dark){.fbform .send{color:#10161d}}
+.fbresult{margin:.4rem 0 0;min-height:1.6em}
+.fbresult.ok{color:#2b8a3e}.fbresult.err{color:var(--warn)}
+@media print{.fbform{display:none}}
+</style>
+
+</head>
+<body>
+<nav class="topnav" aria-label="Site">
+  <a class="brand" href="index.html">Barna Szabó-Söderberg</a>
+  <ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="principles.html">Principles</a></li>
+    <li><a href="stata.html">Stata in practice</a></li>
+    <li class="opt"><a href="ai-setup.html" class="active">AI setup text</a></li>
+    <li><a href="feedback.html">Feedback</a></li>
+  </ul>
+</nav>
+<div class="layout" id="top">
+<main>
+<h1>AI setup text</h1>
+<p class="lede">Standing instructions that set up an AI assistant for the workflow described in the <a href="principles.html">Principles</a>. They are written to work with any capable assistant.</p>
+
+<h2 id="general">General instructions</h2>
+<p>Paste this into your AI's persistent instructions (called memory, custom instructions or project instructions, depending on the product), or at the start of a project, and fill in the parts in angle brackets.</p>
+<div class="codewrap"><pre id="aiprompt"><code>RESEARCH-CODE WORKFLOW - standing instructions
+CONTEXT: I am a researcher working in &lt;language/software + version&gt; on &lt;OS&gt;. Constraints:
+&lt;e.g. cannot install desktop AI apps or git; no server&gt;. I take final responsibility; you assist.
+HONESTY: Never invent references, functions, options, syntax or results. Mark uncertain claims
+"to verify" and propose a test. In code reviews, separate confirmed problems from doubts.
+DATA: Never ask for identifiable or sensitive data. Tests use simulated data with the real
+structure. Anything leaving my computer (logs, images) must not contain individual-level records,
+licence numbers or user names.
+HELP I WANT: discussing methods (assumptions, trade-offs, threats to validity, sensitivity
+analyses); drafting and critiquing analysis plans (incl. mock tables and "what if" rules);
+writing code; reviewing my code; checking that manuscript methods/results match the plan, code
+and logs (table: item | text says | analysis shows | match).
+SHARED MAILBOX: private repo &lt;owner/repo&gt;. Layout: code/&lt;project&gt;/ (source, docs, tests, handoff
+note), logs/&lt;project&gt;/ (test logs, images), knowledge/ (lessons). My computer fetches files with
+&lt;fetch tool&gt; and uploads logs with &lt;upload tool&gt;. Token: fine-grained, this repo only, contents
+read/write, stored outside code. If you can write to the repo, commit there; otherwise give me
+complete files to upload. Read logs from the repo yourself; do not ask me to paste them.
+DELIVERABLES: code; documentation; a test file; once per project, a local runner (fetch newest
+files, make sure they are loaded, run the test file).
+TEST FILE: open a log; print software version and OS; show which code version is loaded; run
+each test so one failure does not stop the rest, collect failed test IDs; assert known answers,
+error handling, invariances, unchanged data; list failures at the end; close and upload the log
+(upload failure must not hide the result); notify me (e.g. ntfy push) when long; exit non-zero
+if any test failed. Export figures/screens as images and upload them.
+LOOP: when I say "done", read the newest log, diagnose, make minimal targeted edits, commit,
+and tell me to rerun the runner. Check bracket/quote balance before delivering.
+VALIDATION: quick test set each round, full certification set before release; compare with
+independent implementations or published results on identical samples; invariance checks;
+simulations judged against Monte Carlo error; an early real-data dry run on my side.
+KNOWLEDGE BASE at &lt;location&gt;: index + topic files; one line per lesson:
+"behaviour -&gt; what to do (project; confirmed in log | believed)". Before writing or editing
+code, read the index and the relevant sections and apply them without being asked. When a
+piece of code is finished, remind me to (1) do a learn-from-mistakes review, adding general
+lessons to the matching section and details to knowledge/findings_&lt;project&gt;.md, and (2) delete
+superseded logs, keeping the final passing run and logs referenced by handoff notes.
+LENGTH WARNING: warn me unprompted whenever a task seems better suited to a new conversation,
+before length is likely to degrade your answers, not after. With the warning, recommend how to
+preserve discoveries, decisions, incomplete/planned tasks, failed diagnostics and unsuccessful
+branches (prefer files in the repo or your persistent memory). Before switching, write
+code/&lt;project&gt;/&lt;project&gt;_handoff.md (state, file versions, decisions + reasons, open tasks,
+failed attempts and dead ends, latest logs), commit all working files, and give me the opening
+line for the new conversation.
+DOCUMENTATION: version and date in code and docs; README with a minimal example; docs in the
+native format AND as PDF; an AI disclosure ("developed with substantial assistance from &lt;AI&gt;
+under human supervision; validated against &lt;references&gt;; the author takes full
+responsibility"); include the test/certification script; a licence.</code></pre></div>
+
+<h2 id="stata">Stata add-on</h2>
+<p>If you develop Stata commands as described in <a href="stata.html">Stata in practice</a>, add this to the general text:</p>
+<div class="codewrap"><pre><code>STATA ADD-ON: Stata &lt;version&gt; on &lt;OS&gt;. Repo layout uses ado/&lt;cmd&gt;/ instead of code/&lt;project&gt;/.
+Fetch: ghpull ado/&lt;cmd&gt;/, repo(&lt;owner/repo&gt;) dir("&lt;local folder&gt;") match(&lt;cmd&gt;*.ado
+&lt;cmd&gt;*.sthlp test_&lt;cmd&gt;.do) reload cd  (in a local runner run_&lt;cmd&gt;.do, followed by
+do test_&lt;cmd&gt;.do; never via do() if the test uses clear all).
+Upload: log using "&lt;cmd&gt;_test.log", text replace name(tlog) ... log close tlog, then
+capture noisily ghlog using "&lt;cmd&gt;_test.log", repo(&lt;owner/repo&gt;) path(logs/&lt;cmd&gt;/).
+Notify: capture noisily ntfy "&lt;msg&gt;", topic(&lt;topic&gt;) for long runs; alarm for a sound.
+Test file: start with which &lt;cmd&gt;; print c(stata_version) and c(os), never run about; run each
+test via a helper program (capture noisily `0', collect failing IDs; no multi-test capture
+blocks); use assert, reldif(), rcof; export graphs as PNG and upload them; exit 9 on failure.
+Certification: cscript (it clears globals and closes logs: use locals, start own log after it).
+Knowledge base sections: ado/macros, Mata/frames, estimation/survival, graphics/files/IT,
+testing. Per-command findings: knowledge/stata_findings_&lt;cmd&gt;.md; handoff:
+ado/&lt;cmd&gt;/&lt;cmd&gt;_handoff.md.
+Publishing: *! version line; help file with an AI disclosure section; PDF of the help file
+(translate @Viewer ..., translator(Viewer2pdf)); &lt;cmd&gt;.pkg + stata.toc for net install; README.</code></pre></div>
+
+<p>Both blocks are also available as a plain file: <a href="ai-setup-prompt.md"><code>ai-setup-prompt.md</code></a>.</p>
+
+<footer>
+  <p>Written by Barna Szabó-Söderberg. <a href="feedback.html?from=ai-setup.html">Send feedback</a><br>
+  This website was created with the help of Claude AI (Opus 5.5, Anthropic).</p>
+  <p>The Stata commands mentioned (ghpull, ghlog, ntfy, alarm, help2pdf) were developed with substantial assistance from AI under human supervision.</p>
+</footer>
+</main>
+<aside class="toc-right" aria-label="On this page"><p>On this page</p><ul id="otp"></ul></aside>
+</div>
+<script>
+document.querySelectorAll('.codewrap').forEach(function(w){
+  var b=document.createElement('button');b.className='btn';b.type='button';b.textContent='Copy';w.appendChild(b);
+  b.addEventListener('click',function(){
+    var t=w.querySelector('pre').innerText;
+    if(navigator.clipboard){navigator.clipboard.writeText(t).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1500)},function(){})}
+  });
+});
+(function(){
+  var hs=[].slice.call(document.querySelectorAll('main h2, main h3')),otp=document.getElementById('otp'),n=0;
+  if(hs.length<2){otp.parentNode.classList.add('empty');return}
+  hs.forEach(function(h){
+    if(!h.id)h.id='s'+(++n);
+    var li=document.createElement('li');
+    li.innerHTML='<a href="#'+h.id+'"'+(h.tagName==='H3'?' class="sub"':'')+'>'+h.textContent+'</a>';
+    otp.appendChild(li);
+  });
+  var links=[].slice.call(otp.querySelectorAll('a'));
+  function spy(){
+    var y=window.scrollY+90,a=0;
+    hs.forEach(function(h,i){if(h.offsetTop<=y)a=i});
+    links.forEach(function(l,i){l.classList.toggle('active',i===a)});
+  }
+  window.addEventListener('scroll',spy,{passive:true});spy();
+})();
+(function(){
+  var f=document.getElementById('fbform');if(!f)return;
+  var r=document.getElementById('fbresult'),b=f.querySelector('.send');
+  try{var m=/[?&]from=([^&]*)/.exec(location.search);document.getElementById('fbpage').value=m?decodeURIComponent(m[1]):''}catch(e){}
+  if(/^YOUR_/.test(f.access_key.value)){r.textContent='The feedback form is not set up yet.';r.className='fbresult err';b.disabled=true;return}
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    if(f.botcheck.checked)return;
+    var d={};new FormData(f).forEach(function(v,k){d[k]=v});
+    b.disabled=true;r.className='fbresult';r.textContent='Sending…';
+    fetch(f.action,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(d)})
+      .then(function(x){return x.json().then(function(j){return {ok:x.ok,j:j}})})
+      .then(function(o){
+        if(o.ok){f.reset();r.className='fbresult ok';r.textContent='Thank you, your message has been sent.'}
+        else{r.className='fbresult err';r.textContent='Sorry, the message could not be sent'+(o.j&&o.j.message?' ('+o.j.message+')':'')+'. Please try again later.'}
+      })
+      .catch(function(){r.className='fbresult err';r.textContent='Sorry, the message could not be sent. Please check your connection and try again.'})
+      .then(function(){b.disabled=false});
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<h1>The runner and the test file</h1>
+<p class="lede">Two do-files with different jobs: a runner that I write once and keep on my computer, and a test file in the repository that the AI writes and updates.</p>
+
+<h2 id="runner">The runner: written once, kept on my computer</h2>
+<p>For every command I keep one tiny do-file locally. After each round with the AI, I just run it again:</p>
+<div class="codewrap"><pre><code>* run_mycmd.do -- fixed local runner. Re-run after each debugging round.
+local cmd  "mycmd"                                   // command / repo folder
+local dev  "C:/work/ado development/`cmd'"           // local working folder
+local test "test_`cmd'.do"                           // test file in ado/`cmd'/
+
+ghpull ado/`cmd'/, repo(yourname/ai_communication) dir("`dev'") ///
+    match(`cmd'*.ado `cmd'*.sthlp `test') reload cd
+do "`test'"</code></pre></div>
+<p>A template comes with the <code>aiworkflow</code> package: <code>net get aiworkflow, from("https://raw.githubusercontent.com/szabobarnaKI/aiworkflow/main/")</code> copies <code>run_template.do</code> to your working directory.</p>
+<p>I run the test file from the runner rather than with <a href="ghpull.html"><code>ghpull</code></a>'s <code>do()</code> option, because test files usually start with <code>clear all</code>, and that must not run inside a program.</p>
+
+<h2 id="wrapper">The test file: written and updated by the AI</h2>
+<div class="codewrap"><pre><code>* test_mycmd.do -- runs all tests, logs, uploads, notifies
+clear all
+capture log close tlog
+log using "mycmd_test.log", text replace name(tlog)
+
+display "Stata " c(stata_version) " on " c(os) "  " c(current_date) " " c(current_time)
+which mycmd                                   // proves WHICH file and version is loaded
+
+global failed ""
+capture program drop runtest
+program define runtest                        // one test; records a failure, keeps going
+    gettoken id 0 : 0
+    display as text _n "=== test `id' ===" _n
+    capture noisily `0'
+    if _rc {
+        display as error "TEST `id' FAILED, rc = " _rc
+        global failed "$failed `id'"
+    }
+end
+
+* ---- tests: simulated or built-in example data only ----
+set seed 20261128
+sysuse auto, clear
+runtest 1  mycmd price mpg                             // runs at all
+runtest 2  assert reldif(r(estimate), 1.234) &lt; 1e-6    // known answer
+runtest 3  rcof "noisily mycmd price, badopt" == 198   // wrong input, right error
+* ... more tests ...
+
+display _n "Failed tests: $failed"
+local rc = ("$failed" != "") * 9
+log close tlog
+capture noisily ghlog using "mycmd_test.log", repo(yourname/ai_communication) path(logs/mycmd/)
+capture noisily ntfy "mycmd tests finished, rc=`rc'", topic(your_secret_topic_name)
+exit `rc'</code></pre></div>
+
+<h2 id="why">Why it looks like this</h2>
+<p>Each point was learned the hard way:</p>
+<ul>
+  <li><strong>Each test goes through <code>runtest</code>.</strong> If you put several tests inside one <code>capture noisily { }</code> block, an error skips the rest of the block, yet the log still echoes the skipped lines as if they had run. That cost me a confusing afternoon.</li>
+  <li><strong><code>which mycmd</code> comes first.</strong> It shows which file and version Stata actually loaded.</li>
+  <li><strong>No <code>about</code>.</strong> It prints the licence serial number into a log that leaves your computer. <code>c(stata_version)</code> and <code>c(os)</code> are enough.</li>
+  <li><strong>The upload is wrapped in <code>capture noisily</code></strong>, so a network problem can't hide the real test result, and <code>exit `rc'</code> keeps the overall pass/fail visible.</li>
+  <li><strong>Graphs are exported as PNG and uploaded</strong> with <a href="ghlog.html"><code>ghlog</code></a>; layout problems never show in a text log.</li>
+</ul>
+
+<p class="back"><a href="../stata.html">← Stata in practice</a></p>

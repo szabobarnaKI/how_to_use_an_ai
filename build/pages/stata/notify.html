@@ -1,0 +1,23 @@
+<h1>ntfy and alarm</h1>
+<p class="lede">Two small commands that tell me when a run has finished, so I don't have to watch the screen: <code>ntfy</code> sends a push notification to my phone, and <code>alarm</code> plays a sound on the computer.</p>
+
+<div class="callout"><span class="label">Installing</span>
+<p>Both commands are part of the <a href="https://github.com/szabobarnaKI/aiworkflow"><code>aiworkflow</code></a> package, which contains <code>ghpull</code>, <code>ghlog</code>, <code>ntfy</code> and <code>alarm</code>. Install all four with:</p>
+<div class="codewrap"><pre><code>net install aiworkflow, from("https://raw.githubusercontent.com/szabobarnaKI/aiworkflow/main/") replace</code></pre></div>
+<p>Both require Stata 16 or later, and <code>alarm</code> works only on Windows. Stata 17 and later run the Java code inside the ado-files; on Stata 16 the commands use the Java plugin <code>aiworkflow.jar</code>, which is installed with the package. The Stata 16 route has been tested only by simulating it on Stata 19, so if you use Stata 16, please tell me through the <a href="../feedback.html">feedback page</a> whether it works. On Windows, type <code>discard</code> (or restart Stata) before updating or uninstalling the package, because Windows keeps a used <code>.jar</code> file locked. If you copied any of these commands into your PERSONAL folder earlier, delete those copies: Stata searches PERSONAL first, so it would keep using them. <code>which</code> shows which file is used.</p>
+</div>
+
+<h2 id="ntfy">ntfy: a push notification to your phone</h2>
+<p><code>ntfy</code> sends a message via <a href="https://ntfy.sh">ntfy.sh</a>. It is free and needs no account. Install the ntfy app, subscribe to a topic name you make up, and then:</p>
+<div class="codewrap"><pre><code>ntfy "Bootstrap finished, rc=`rc'", topic(your_secret_topic_name) title("Stata") ///
+    priority(`=cond(`rc',5,3)') tags(`=cond(`rc',"rotating_light","white_check_mark")')</code></pre></div>
+<p>A siren emoji at priority 5 for errors and a green tick for success means I can tell the result from my lock screen.</p>
+<div class="callout warn"><span class="label">Keep the topic private</span><p>Anyone who knows a topic name on the public server can read its messages, so keep the name hard to guess and the messages free of confidential content.</p></div>
+
+<h2 id="alarm">alarm: a sound on the computer</h2>
+<p><code>alarm</code> plays a sound, even when Windows system sounds are turned off. It's handy when I'm in the room but busy with something else:</p>
+<div class="codewrap"><pre><code>alarm, sound(chimes) repeat(3)</code></pre></div>
+
+<p>Neither command ever stops your do-file if the notification fails; they only print a warning.</p>
+
+<p class="back"><a href="../stata.html">← Stata in practice</a></p>

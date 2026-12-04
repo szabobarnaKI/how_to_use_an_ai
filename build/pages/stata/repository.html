@@ -1,0 +1,31 @@
+<h1>Repository and token</h1>
+<p class="lede">The one-time setup: a private repository that the AI and Stata both use, and an access token that lets Stata read from it and write to it.</p>
+
+<h2 id="repo">The private repository</h2>
+<ol>
+  <li>Create a free account on <a href="https://github.com">github.com</a>.</li>
+  <li>Click <strong>New repository</strong>, give it a name (e.g. <code>ai_communication</code>), choose <strong>Private</strong>, and tick <em>Add a README</em>.</li>
+  <li>Create the folders by adding a small file to each (GitHub shows folders only once they contain something):
+<div class="codewrap"><pre><code>ai_communication/
+├── ado/&lt;cmd&gt;/      ado, sthlp, test do-file, handoff note for each command
+├── logs/&lt;cmd&gt;/     uploaded test logs and PNGs
+└── knowledge/      findings per command (stata_findings_&lt;cmd&gt;.md)</code></pre></div></li>
+  <li>Connect your AI to the repository, if it offers a GitHub connector, and allow access to this repository only.</li>
+</ol>
+
+<h2 id="token">The access token</h2>
+<ol>
+  <li>On GitHub: your picture (top right) → <strong>Settings</strong> → <strong>Developer settings</strong> → <strong>Personal access tokens</strong> → <strong>Fine-grained tokens</strong> → <strong>Generate new token</strong>.</li>
+  <li><em>Repository access</em>: <strong>Only select repositories</strong>, then pick your repository.</li>
+  <li><em>Permissions → Repository permissions</em>: <strong>Contents: Read and write</strong>. Nothing else is needed.</li>
+  <li>Set an <strong>expiry date</strong>, generate the token, and copy it straight away (GitHub shows it only once).</li>
+  <li>Save it as one line in a plain text file named <code>.ghlog_token</code> in your home folder: <code>C:\Users\&lt;you&gt;\.ghlog_token</code> on Windows. Setting an environment variable <code>GHLOG_TOKEN</code> works too.</li>
+</ol>
+<div class="callout warn"><span class="label">Never</span><p>put the token in a do-file, an ado-file or the repository, and never paste it into a chat.</p></div>
+<p>If uploads fail with a connection error, the network may block <code>api.github.com</code>. Ask IT to allow outbound HTTPS to that address. In my experience it helps to explain that it is for version control of analysis code.</p>
+
+<h2 id="next">Next step</h2>
+<p>Install the <a href="https://github.com/szabobarnaKI/aiworkflow"><code>aiworkflow</code></a> package. It contains the two transport commands, <a href="ghlog.html"><code>ghlog</code></a> and <a href="ghpull.html"><code>ghpull</code></a> (both read the token from the file above), and the notification commands <a href="notify.html"><code>ntfy</code> and <code>alarm</code></a>:</p>
+<div class="codewrap"><pre><code>net install aiworkflow, from("https://raw.githubusercontent.com/szabobarnaKI/aiworkflow/main/") replace</code></pre></div>
+
+<p class="back"><a href="../stata.html">← Stata in practice</a></p>

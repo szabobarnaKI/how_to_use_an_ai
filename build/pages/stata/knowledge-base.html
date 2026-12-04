@@ -1,0 +1,40 @@
+<h1>The knowledge base</h1>
+<p class="lede">The knowledge base from <a href="../principles.html#p6">principle 6</a>, as I keep it for Stata: an index plus five topic files that the AI reads before it writes any code.</p>
+
+<h2 id="sections">Sections</h2>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Section</th><th>What goes in</th></tr></thead>
+<tbody>
+<tr><td>Ado programming and macros</td><td>Numeric precision, <code>syntax</code>, <code>r()</code>/<code>e()</code> returns, <code>marksample</code>, macro expansion, quoting, SMCL</td></tr>
+<tr><td>Mata and frames</td><td>Mata pitfalls, programs in memory, capturing output, frames</td></tr>
+<tr><td>Estimation and survival</td><td><code>stcox</code>, <code>streg</code>, <code>stset</code>/<code>stsplit</code>, <code>mi</code> and postestimation behaviour</td></tr>
+<tr><td>Graphics, files and IT</td><td>Graph sizes and export, Java in ado-files and <code>.jar</code> plugins, <code>shell</code>, Word output, institutional restrictions</td></tr>
+<tr><td>Testing practice</td><td>The exact <code>ghpull</code>/<code>ghlog</code> syntax, runner and test file conventions, reloading, assertions, fixtures</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="entries">Example entries</h2>
+<p>A few real entries, to show the style:</p>
+<div class="codewrap"><pre><code>- shell/winexec return _rc 0 even when the external program fails -> check its output or
+  side effects, never _rc (alarm; confirmed in log)
+- `$name` in a shell command line is expanded as a global, even if built with char(36)
+  -> keep $ out of external command strings (alarm; confirmed in log)
+- local macros keep about 16 digits -> store precise numbers in tempname scalars, not locals
+  (ipwadh; confirmed in log)
+- embedded java: blocks need Stata 17; on Stata 16 an ado containing one fails to load
+  entirely -> for Stata 16, call the same Java class from a .jar via javacall (docx,
+  aiworkflow; confirmed in log)
+- an ado with a java: block must not be loaded with run/do -> put its folder on the adopath,
+  drop the program, and let the first call autoload it (docxlabel; confirmed in log)
+- static review of already-tested code: report doubts as "to verify" with a proposed test,
+  not as bugs (docx)</code></pre></div>
+
+<h2 id="use">How it is used and updated</h2>
+<ul>
+  <li><strong>Read automatically.</strong> A standing instruction tells the AI to read the index and the relevant sections before it writes any Stata code.</li>
+  <li><strong>Updated when a command is finished.</strong> The AI reminds me to do the learn-from-mistakes review: general lessons go into the matching section, details go into <code>knowledge/stata_findings_&lt;cmd&gt;.md</code>, and old logs are cleaned up, keeping the final passing run.</li>
+</ul>
+
+<p class="back"><a href="../stata.html">← Stata in practice</a></p>
