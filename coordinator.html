@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A main chat with threads – Working with AI on research code</title>
+<meta name="description" content="Organising AI work when a main chat is restarted automatically and delegates jobs to threads: context gauge, handoff files and standing rules to copy.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Code+Pro&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffffff; --nav:#f8f9fa; --text:#343a40; --muted:#6c757d; --line:#dee2e6;
+  --accent:#2780e3; --accent-soft:#eef5fd; --warn:#b35c00; --warn-soft:#fff6ec;
+  --code-bg:#f6f8fa; --code-text:#24292f; --nav-h:56px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#1b1e22; --nav:#212529; --text:#e3e5e8; --muted:#a1a9b1; --line:#343a40;
+    --accent:#6eb0f5; --accent-soft:#1d2a38; --warn:#f0b46a; --warn-soft:#2c2417;
+    --code-bg:#24282d; --code-text:#e2e4e6;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav-h) + 16px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 "Source Sans 3","Segoe UI",Roboto,Arial,sans-serif}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+code,pre{font-family:"Source Code Pro",Consolas,Menlo,monospace;font-size:.86em}
+code{color:#9a1b4b}
+@media (prefers-color-scheme: dark){code{color:#ff9db5}}
+pre{background:var(--code-bg);color:var(--code-text);padding:.9em 1.1em;border-radius:4px;overflow-x:auto;line-height:1.5;margin:0}
+pre code{font-size:1em;color:inherit}
+.codewrap{position:relative;margin:.8em 0 1.2em}
+.btn{position:absolute;top:.4em;right:.4em;font:600 .72rem "Source Sans 3",Arial,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:4px;padding:.15em .55em;cursor:pointer;opacity:0;transition:opacity .15s}
+.codewrap:hover .btn,.btn:focus{opacity:.85}
+@media (hover:none){.btn{opacity:.85}.codewrap pre{padding-top:2em}}
+.btn:hover{opacity:1;color:var(--accent);border-color:var(--accent)}
+/* top bar */
+.topnav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);background:var(--nav);border-bottom:1px solid var(--line);z-index:10;display:flex;align-items:center;gap:2rem;padding:0 1.6rem}
+.brand{font-weight:600;font-size:1.15rem;color:var(--text);white-space:nowrap}
+.brand:hover{text-decoration:none;color:var(--accent)}
+.topnav ul{list-style:none;display:flex;gap:1.4rem;margin:0;padding:0}
+.topnav ul a{color:var(--muted);font-size:.95rem}
+.topnav ul a:hover,.topnav ul a.active{color:var(--text);text-decoration:none}
+.topnav ul a.active{font-weight:600}
+/* page + "On this page" */
+.layout{display:grid;grid-template-columns:minmax(0,800px) 220px;justify-content:center;gap:3rem;padding:var(--nav-h) 1.5rem 0}
+main{padding:2rem 0 4rem;min-width:0}
+.toc-right{position:sticky;top:var(--nav-h);align-self:start;max-height:calc(100vh - var(--nav-h));overflow:auto;padding:2.2rem 0 1rem;font-size:.85rem}
+.toc-right p{font-weight:600;margin:0 0 .5rem}
+.toc-right ul{list-style:none;margin:0;padding:0;border-left:1px solid var(--line)}
+.toc-right a{display:block;color:var(--muted);padding:.15rem .8rem;margin-left:-1px;border-left:2px solid transparent;line-height:1.35}
+.toc-right a.sub{padding-left:1.6rem}
+.toc-right a:hover{color:var(--accent);text-decoration:none}
+.toc-right a.active{color:var(--accent);border-left-color:var(--accent)}
+.toc-right.empty{visibility:hidden}
+h1{font-size:2.1rem;line-height:1.2;margin:.4rem 0 .6rem;font-weight:600}
+.lede{font-size:1.08rem;color:var(--muted);margin:0 0 2rem}
+h2{font-size:1.6rem;margin:2.4rem 0 .7rem;font-weight:600;padding-bottom:.25rem;border-bottom:1px solid var(--line)}
+h3{font-size:1.25rem;margin:1.8rem 0 .5rem;font-weight:600}
+h4{font-size:1.05rem;margin:1.4rem 0 .4rem;font-weight:600}
+main ul,main ol{padding-left:1.5rem}
+main li{margin:.25em 0}
+ul.links{padding-left:1.3rem}
+ul.links li{margin:.35em 0}
+/* callouts and quiet notes */
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);padding:.75em 1.1em;border-radius:0 4px 4px 0;margin:1.2em 0}
+.callout.warn{border-color:var(--warn);background:var(--warn-soft)}
+.callout .label{display:block;font-weight:700;margin-bottom:.25em}
+.callout.warn .label{color:var(--warn)}
+.callout p:last-child,.callout ul:last-child,.callout .codewrap:last-child{margin-bottom:0}
+.callout p:first-of-type{margin-top:0}
+.callout pre{background:var(--bg)}
+.note{color:var(--muted);font-style:italic}
+table{border-collapse:collapse;width:100%;font-size:.92rem;margin:1em 0 1.4em;line-height:1.45}
+th,td{border-bottom:1px solid var(--line);padding:.5em .6em;text-align:left;vertical-align:top}
+th{font-weight:600;border-bottom-width:2px}
+.tablewrap{overflow-x:auto}
+figure{margin:1.6em 0}
+figcaption{font-size:.88rem;color:var(--muted);margin-top:.4em}
+svg text{font-family:"Source Sans 3","Segoe UI",Arial,sans-serif}
+dl.gloss dt{font-weight:700;margin-top:.8em}
+dl.gloss dd{margin:.1em 0 0 0}
+.back{margin-top:2.5rem}
+footer{border-top:1px solid var(--line);margin-top:3.5rem;padding-top:1rem;font-size:.86rem;color:var(--muted)}
+@media (max-width:1100px){.layout{grid-template-columns:minmax(0,800px)}.toc-right{display:none}}
+@media (max-width:760px){
+  .topnav{gap:1rem;padding:0 1rem;overflow-x:auto}.topnav ul{gap:1rem}.topnav ul a{font-size:.88rem}
+  .layout{padding:var(--nav-h) 1.1rem 0} main{padding-top:1.4rem} h1{font-size:1.7rem}
+}
+.topnav ul a{white-space:nowrap}
+@media (max-width:600px){
+  :root{--nav-h:80px}
+  .topnav{flex-direction:column;align-items:flex-start;justify-content:center;gap:.25rem}
+  .brand{font-size:1.05rem}
+}
+@media print{.topnav,.toc-right,.btn{display:none}.layout{display:block;padding:0}main{padding:0}}
+/* feedback form */
+.fbform{display:grid;gap:.35rem;max-width:560px;margin:1rem 0 1.5rem}
+.fbform label{font-weight:600;margin-top:.6rem}
+.fbform input[type=text],.fbform input[type=email],.fbform textarea{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:.45em .6em;width:100%}
+.fbform textarea{resize:vertical;min-height:9em}
+.fbform input:focus,.fbform textarea:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+.fbform .hp{display:none}
+.fbform .send{justify-self:start;margin-top:.9rem;font:600 .95rem "Source Sans 3",Arial,sans-serif;background:var(--accent);color:#fff;border:0;border-radius:4px;padding:.5em 1.4em;cursor:pointer}
+.fbform .send:hover{filter:brightness(1.08)}
+.fbform .send:disabled{opacity:.55;cursor:default}
+@media (prefers-color-scheme: dark){.fbform .send{color:#10161d}}
+.fbresult{margin:.4rem 0 0;min-height:1.6em}
+.fbresult.ok{color:#2b8a3e}.fbresult.err{color:var(--warn)}
+@media print{.fbform{display:none}}
+</style>
+
+</head>
+<body>
+<nav class="topnav" aria-label="Site">
+  <a class="brand" href="index.html">Barna Szabó-Söderberg</a>
+  <ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="principles.html">Principles</a></li>
+    <li><a href="coordinator.html" class="active">Main chat and threads</a></li>
+    <li><a href="stata.html">Stata in practice</a></li>
+    <li class="opt"><a href="ai-setup.html">AI setup text</a></li>
+    <li><a href="feedback.html">Feedback</a></li>
+  </ul>
+</nav>
+<div class="layout" id="top">
+<main>
+<h1>A main chat with threads</h1>
+<p class="lede">How I organise the work when the AI environment has a main chat that is restarted automatically and hands jobs to sub-conversations (threads), as Claude projects now do. It builds on <a href="principles.html#p7">principle 7</a>: the same idea of short conversations and written handoffs, but made routine and countable.</p>
+
+<h2 id="setup">What changes with a main chat and threads</h2>
+<p>In a plain chat, one conversation does everything, and I decide when it has grown too long. In the newer project setup there are two kinds of conversation:</p>
+<div class="tablewrap">
+<table>
+<thead><tr><th></th><th>Main chat (coordinator)</th><th>Thread</th></tr></thead>
+<tbody>
+<tr><td><strong>Job</strong></td><td>Talks with me, plans, opens threads and routes work to them.</td><td>Does one bounded piece of work: one command and one phase (build, debug, mutation round, release).</td></tr>
+<tr><td><strong>Reads</strong></td><td>Only short state files and the threads' reports.</td><td>Code, logs, test output and the knowledge base.</td></tr>
+<tr><td><strong>Lifetime</strong></td><td>Long. The system summarises or restarts it automatically when it gets full.</td><td>Short. Ends with a handoff, and a fresh thread carries on.</td></tr>
+<tr><td><strong>Keeps its state in</strong></td><td><code>project-state.md</code> in project memory.</td><td><code>&lt;cmd&gt;_handoff.md</code> next to the code in the repository.</td></tr>
+</tbody>
+</table>
+</div>
+<p>The automatic restart is a help and a risk. It means the main chat never fills up, but whatever was only said in the chat can disappear in a summary without anyone noticing. So the rule is the same everywhere: <strong>files are the memory; the chat is scratch space.</strong> A decision that exists only in a chat does not exist.</p>
+
+<figure>
+<svg viewBox="0 0 760 330" width="100%" role="img" aria-label="Diagram: the main chat keeps project-state.md and opens threads; each thread works on one command, reads and writes its handoff and journal in the repository, and hands off to a successor thread.">
+  <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1565a8"/></marker></defs>
+  <rect x="250" y="15" width="260" height="80" rx="10" fill="none" stroke="#1565a8" stroke-width="2"/>
+  <text x="380" y="45" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor">Main chat (coordinator)</text>
+  <text x="380" y="67" text-anchor="middle" font-size="12.5" fill="#6c757d">plans, routes, never reads logs</text>
+  <text x="380" y="85" text-anchor="middle" font-size="12.5" fill="#6c757d">restarted automatically</text>
+  <rect x="560" y="25" width="180" height="60" rx="10" fill="none" stroke="#6c757d" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="650" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">project-state.md</text>
+  <text x="650" y="70" text-anchor="middle" font-size="12" fill="#6c757d">threads, commits, decisions</text>
+  <path d="M510,55 L558,55" stroke="#6c757d" stroke-width="1.5" marker-end="url(#ar2)"/>
+  <rect x="20" y="150" width="200" height="70" rx="10" fill="none" stroke="#1565a8" stroke-width="2"/>
+  <text x="120" y="178" text-anchor="middle" font-size="14.5" font-weight="700" fill="currentColor">Thread: stpaf, phase 4</text>
+  <text x="120" y="200" text-anchor="middle" font-size="12" fill="#6c757d">gauge: green → yellow → red</text>
+  <rect x="280" y="150" width="200" height="70" rx="10" fill="none" stroke="#1565a8" stroke-width="2"/>
+  <text x="380" y="178" text-anchor="middle" font-size="14.5" font-weight="700" fill="currentColor">Successor thread</text>
+  <text x="380" y="200" text-anchor="middle" font-size="12" fill="#6c757d">starts from the handoff only</text>
+  <rect x="540" y="150" width="200" height="70" rx="10" fill="none" stroke="#1565a8" stroke-width="2"/>
+  <text x="640" y="178" text-anchor="middle" font-size="14.5" font-weight="700" fill="currentColor">Thread: docx, release</text>
+  <text x="640" y="200" text-anchor="middle" font-size="12" fill="#6c757d">another command, own files</text>
+  <path d="M320,95 L150,148" stroke="#1565a8" stroke-width="2" marker-end="url(#ar2)"/>
+  <path d="M440,95 L610,148" stroke="#1565a8" stroke-width="2" marker-end="url(#ar2)"/>
+  <path d="M220,185 L278,185" stroke="#1565a8" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ar2)"/>
+  <text x="249" y="176" text-anchor="middle" font-size="11" fill="#6c757d">handoff</text>
+  <rect x="20" y="260" width="720" height="55" rx="10" fill="none" stroke="#6c757d" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="380" y="283" text-anchor="middle" font-size="13.5" font-weight="700" fill="currentColor">Repository: ado/&lt;cmd&gt;/&lt;cmd&gt;_handoff.md · &lt;cmd&gt;_journal.md · logs/&lt;cmd&gt;/ · knowledge base</text>
+  <text x="380" y="303" text-anchor="middle" font-size="12" fill="#6c757d">every thread reads and writes here; nothing important lives only in a chat</text>
+  <path d="M120,220 L120,258" stroke="#6c757d" stroke-width="1.5" marker-end="url(#ar2)"/>
+  <path d="M380,220 L380,258" stroke="#6c757d" stroke-width="1.5" marker-end="url(#ar2)"/>
+  <path d="M640,220 L640,258" stroke="#6c757d" stroke-width="1.5" marker-end="url(#ar2)"/>
+</svg>
+</figure>
+
+<h2 id="rules">The six rules behind it</h2>
+<ol>
+  <li><strong>Files are the memory.</strong> State is written the turn it changes, not at the end.</li>
+  <li><strong>Restart on counts, not on feelings.</strong> The AI cannot see how full its context is and does not notice its own gradual decline, so the restart is triggered by things that can be counted.</li>
+  <li><strong>One thread, one bounded goal:</strong> one command and one phase.</li>
+  <li><strong>The handoff is short and current.</strong> History goes to a journal that nobody reads whole.</li>
+  <li><strong>The main chat routes, it does not work.</strong> It never reads logs, code or test output itself, because those are what fill a context fastest.</li>
+  <li><strong>Every fact is marked</strong> as confirmed (with the log that shows it) or only believed.</li>
+</ol>
+
+<h2 id="gauge">The context gauge</h2>
+<p>Each thread keeps a one-line gauge at the top of its progress checklist, for example <code>Gauge: green (rounds 2, large reads 5, turns 7, failed fixes 0)</code>. The first row that matches sets the level:</p>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Signal since the thread started</th><th>Yellow</th><th>Red</th></tr></thead>
+<tbody>
+<tr><td>Test-fix rounds (read log, diagnose, edit, commit)</td><td>4</td><td>6</td></tr>
+<tr><td>Large reads (a log, or any file over ~20 KB)</td><td>8</td><td>12</td></tr>
+<tr><td>My messages in the thread</td><td>15</td><td>25</td></tr>
+<tr><td>Failed fixes of the same problem in a row</td><td>2</td><td>3</td></tr>
+<tr><td>Context meter, where the tool shows one</td><td>40%</td><td>60%</td></tr>
+<tr><td>The thread was summarised automatically</td><td></td><td>always</td></tr>
+<tr><td>It contradicted a recorded decision, retried a dead end, brought back a fixed bug, or asked something already answered</td><td></td><td>always</td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>Yellow</strong>: the thread updates its handoff file, commits, says so in one line and carries on. <strong>Red</strong>: it starts no new change, finishes or reverts the edit in progress, and hands off. The numbers are starting values. When something goes wrong, the thread notes the gauge at that moment in the journal, so the thresholds can be tuned later.</p>
+<div class="callout">
+  <span class="label">Look ahead, not just behind</span>
+  <p>Before each new task the thread estimates what it will cost in rounds and large reads, plus a margin. If the current count plus the estimate would reach red, it hands off <em>first</em> and makes the task the successor's first step. If the task alone would exceed red, it is split into phases, one per thread. A line like <em>"Look-ahead: next task ~4 rounds, 3 used, would reach red. Handing off first."</em> is all I see.</p>
+</div>
+
+<h2 id="files">Where things are written</h2>
+<div class="tablewrap">
+<table>
+<thead><tr><th>What</th><th>Where</th><th>Rule</th></tr></thead>
+<tbody>
+<tr><td>Current state, versions, next steps</td><td><code>ado/&lt;cmd&gt;/&lt;cmd&gt;_handoff.md</code></td><td>Rewritten, never appended; at most 8 KB</td></tr>
+<tr><td>Decisions with reasons</td><td>same file, <em>Decisions</em></td><td><code>D3 2026-12-07: decision. Reason (log)</code></td></tr>
+<tr><td>Dead ends and failed diagnostics</td><td>same file, <em>Do not retry</em></td><td>what, why it failed, which log</td></tr>
+<tr><td>Round-by-round history</td><td><code>ado/&lt;cmd&gt;/&lt;cmd&gt;_journal.md</code></td><td>Append only; searched, never read whole</td></tr>
+<tr><td>General lessons</td><td>The <a href="stata/knowledge-base.html">knowledge base</a></td><td>One line per lesson</td></tr>
+<tr><td>Active threads, cross-thread decisions</td><td><code>project-state.md</code> in project memory</td><td>Kept by the main chat</td></tr>
+<tr><td>My preferences and project conventions</td><td>Project memory, one file per subject</td><td>Written the first time I state them</td></tr>
+</tbody>
+</table>
+</div>
+<p>The handoff file has a fixed shape: goal of the phase; state, split into <em>confirmed in a log</em> and <em>written but not yet run</em>; next steps in order; decisions; definitions; do not retry; open questions for me; files. The 8 KB limit matters: a handoff that grows into a diary costs every successor a large read.</p>
+
+<h2 id="handoff">A handoff, step by step</h2>
+<ol>
+  <li>No new change; the edit in progress is finished or reverted.</li>
+  <li>The handoff is rewritten from the template, and finished round notes move to the journal.</li>
+  <li><strong>Stranger test:</strong> could someone with only this file, the newest log and the knowledge base do the next step? Whatever is missing is added.</li>
+  <li>Commit and push; the commit hash is noted.</li>
+  <li>The thread tells me the level, the handoff link and the commit.</li>
+  <li>It asks the main chat to open a successor thread with a one-line brief:</li>
+</ol>
+<div class="codewrap"><pre><code>Continue stpaf, phase 4 (survivor triage). Read ado/stpaf/stpaf_mut_handoff.md at 3f2c1ab.
+Do not read the journal unless a step needs it. First action: write tests for survivors 436 and 439.</code></pre></div>
+<p>The successor reads the handoff, the knowledge-base sections it names, and the newest log, nothing else. Before its first edit it posts five lines: the goal, what is confirmed, what is not, the next step, and the three decisions most likely to matter. If I see a mistake in those five lines, I correct it before any code is touched. That restatement has caught more misunderstandings than any other single habit.</p>
+
+<h2 id="coordinator">What the main chat does</h2>
+<ul>
+  <li>It hands every piece of code, log or test work to a thread, one per command and phase, and never lets two threads work on the same files.</li>
+  <li>It keeps <code>project-state.md</code> current: each active thread with its goal, handoff file and last commit, and decisions that concern several threads.</li>
+  <li>It has its own small gauge: yellow after it has read any log or code itself, or after about 30 messages (then it rewrites <code>project-state.md</code>); red after an automatic summary or a routing mistake (then it rebuilds <code>project-state.md</code> from the thread list and tells me).</li>
+</ul>
+<p>Because the main chat only routes, an automatic restart costs almost nothing: it reads one short file and knows which threads exist, what they are doing and where their notes are.</p>
+
+<h2 id="text">Standing rules to copy</h2>
+<p>Three pieces of text set this up. The first goes once into your account-wide preferences (in Claude: Settings, personal preferences), so it applies in every project:</p>
+<div class="codewrap"><pre><code>In projects with a main chat and threads, and in long coding sessions, follow my context-handoff rules: write state to files as you go, keep the context gauge on the checklist, report it at yellow, hand off at red, and before each new task hand off first if the task would not fit before red. Repository paths are in the repository's instructions file.</code></pre></div>
+<p>The second is the rule set itself. Put it in the project instructions, or better, as <code>workflow/context-handoff.md</code> in your repository with a pointer to it from the repository's instructions file (<code>CLAUDE.md</code> or similar), so there is one copy to change. It adds to the <a href="ai-setup.html">general AI setup text</a>; fill in the parts in angle brackets:</p>
+<div class="codewrap"><pre><code>COORDINATOR AND THREADS - standing rules (add to the general text)
+SETUP: This project has one main chat (the coordinator) and delegated sub-conversations
+(threads). The coordinator may be summarized or restarted automatically at any time, so nothing
+may live only in a chat. Rules file: &lt;repo&gt;/workflow/context-handoff.md (authoritative if it
+exists; change rules there, not in copies).
+PRINCIPLES: Files are the memory; the chat is scratch space: write state the turn it changes.
+Restart on countable thresholds, not on felt symptoms (you cannot see your own token count).
+One thread = one bounded goal (one component and one phase). Mark every fact as confirmed (with
+the log) or believed.
+COORDINATOR: route only. Delegate all code, log and test work to threads; never read logs, code
+or test output yourself. Keep project memory file project-state.md: each active thread with
+goal, handoff file and last commit; cross-thread decisions. Update it when a thread starts,
+hands off or ends. After an automatic summary or restart, first rebuild your picture from
+project-state.md and the thread list, then continue. Never run two threads on the same files.
+THREAD GAUGE: keep "Gauge: &lt;level&gt; (rounds r, large reads l, turns t, failed fixes f)" as the
+header of the progress checklist. Yellow at 4 test-fix rounds / 8 large reads (a log or any file
+over ~20 KB) / 15 of my messages / 2 failed fixes of the same problem in a row / 40% context
+meter. Red at 6 / 12 / 25 / 3 / 60%, after any automatic summary of the thread, or when you
+contradict a recorded decision, retry a dead end, reintroduce a fixed bug or ask something
+already answered. Yellow: update the handoff and commit in the same turn, say "Context: yellow
+(&lt;counts&gt;). Checkpoint committed." and continue. Red: start no new change, finish or revert the
+edit in progress, hand off.
+LOOK-AHEAD: before each new task, estimate its cost in rounds and large reads plus a margin. If
+current count + estimate would reach red, hand off first and make the task the successor's first
+action; if the estimate alone exceeds red, split it into phases, one per thread. Say the
+decision in one line.
+FILES: &lt;component&gt;_handoff.md next to the code: current state, versions, newest log, next steps,
+decisions (D&lt;n&gt; &lt;date&gt;: decision. Reason (log)), definitions, "Do not retry" (dead ends with the
+reason and log), open questions; rewritten, never appended; max 8 KB. &lt;component&gt;_journal.md:
+round history, append only, search it, never read it whole. General lessons: the knowledge base.
+Preferences and conventions: project memory, one file per subject.
+HANDOFF: 1 no new change; 2 rewrite the handoff, move round notes to the journal; 3 stranger
+test: could someone with only the handoff, the newest log and the knowledge base do the next
+step? 4 commit and push, note the hash; 5 tell me the level, handoff link and commit; 6 ask the
+coordinator for a successor thread with the brief "Continue &lt;component&gt;, &lt;phase&gt;. Read
+&lt;handoff path&gt; at &lt;commit&gt;. Do not read the journal unless a step needs it. First action: &lt;next
+step&gt;."; 7 resolve the thread once the successor exists.
+FRESH START: read the handoff, the knowledge-base sections it names and the newest log only.
+Before any edit, post five lines: goal; confirmed state; unconfirmed state; next step; the three
+decisions most likely to matter. Start the gauge at zero.</code></pre></div>
+<p>The third is per project and tells it what it is working on:</p>
+<div class="codewrap"><pre><code>This project works on: &lt;cmd&gt; (ado/&lt;cmd&gt;/). Phase: &lt;phase&gt;.
+Coordinator: route only; never read logs or code yourself; keep project-state.md in project memory current.
+Threads: one command and one phase per thread; hand off at red, never later; before each new task,
+hand off first if its estimated cost would push the gauge to red.</code></pre></div>
+<p class="note">In Claude the rule set can also be saved as a skill, so it loads by itself whenever a project or a long coding session starts. The text is the same either way.</p>
+
+<h2 id="without">Without threads</h2>
+<p>Nothing here needs a project with threads. In a single long chat or a command-line coding session, the gauge and the handoff work the same way; the only difference is step 6: instead of asking a main chat for a successor, the AI gives me the brief as the opening line for a new conversation.</p>
+
+<footer>
+  <p>Written by Barna Szabó-Söderberg. <a href="feedback.html?from=coordinator.html">Send feedback</a><br>
+  This website was created with the help of Claude AI (Opus 5.5, Anthropic).</p>
+  <p>The Stata commands mentioned (ghpull, ghlog, ntfy, alarm, help2pdf, stmutate) were developed with substantial assistance from AI under human supervision.</p>
+</footer>
+</main>
+<aside class="toc-right" aria-label="On this page"><p>On this page</p><ul id="otp"></ul></aside>
+</div>
+<script>
+document.querySelectorAll('.codewrap').forEach(function(w){
+  var b=document.createElement('button');b.className='btn';b.type='button';b.textContent='Copy';w.appendChild(b);
+  b.addEventListener('click',function(){
+    var t=w.querySelector('pre').innerText;
+    if(navigator.clipboard){navigator.clipboard.writeText(t).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1500)},function(){})}
+  });
+});
+(function(){
+  var hs=[].slice.call(document.querySelectorAll('main h2, main h3')),otp=document.getElementById('otp'),n=0;
+  if(hs.length<2){otp.parentNode.classList.add('empty');return}
+  hs.forEach(function(h){
+    if(!h.id)h.id='s'+(++n);
+    var li=document.createElement('li');
+    li.innerHTML='<a href="#'+h.id+'"'+(h.tagName==='H3'?' class="sub"':'')+'>'+h.textContent+'</a>';
+    otp.appendChild(li);
+  });
+  var links=[].slice.call(otp.querySelectorAll('a'));
+  function spy(){
+    var y=window.scrollY+90,a=0;
+    hs.forEach(function(h,i){if(h.offsetTop<=y)a=i});
+    links.forEach(function(l,i){l.classList.toggle('active',i===a)});
+  }
+  window.addEventListener('scroll',spy,{passive:true});spy();
+})();
+(function(){
+  var f=document.getElementById('fbform');if(!f)return;
+  var r=document.getElementById('fbresult'),b=f.querySelector('.send');
+  try{var m=/[?&]from=([^&]*)/.exec(location.search);document.getElementById('fbpage').value=m?decodeURIComponent(m[1]):''}catch(e){}
+  if(/^YOUR_/.test(f.access_key.value)){r.textContent='The feedback form is not set up yet.';r.className='fbresult err';b.disabled=true;return}
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    if(f.botcheck.checked)return;
+    var d={};new FormData(f).forEach(function(v,k){d[k]=v});
+    b.disabled=true;r.className='fbresult';r.textContent='Sending…';
+    fetch(f.action,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(d)})
+      .then(function(x){return x.json().then(function(j){return {ok:x.ok,j:j}})})
+      .then(function(o){
+        if(o.ok){f.reset();r.className='fbresult ok';r.textContent='Thank you, your message has been sent.'}
+        else{r.className='fbresult err';r.textContent='Sorry, the message could not be sent'+(o.j&&o.j.message?' ('+o.j.message+')':'')+'. Please try again later.'}
+      })
+      .catch(function(){r.className='fbresult err';r.textContent='Sorry, the message could not be sent. Please check your connection and try again.'})
+      .then(function(){b.disabled=false});
+  });
+})();
+</script>
+</body>
+</html>

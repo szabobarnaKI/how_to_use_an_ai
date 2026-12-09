@@ -1,0 +1,40 @@
+COORDINATOR AND THREADS - standing rules (add to the general text)
+SETUP: This project has one main chat (the coordinator) and delegated sub-conversations
+(threads). The coordinator may be summarized or restarted automatically at any time, so nothing
+may live only in a chat. Rules file: <repo>/workflow/context-handoff.md (authoritative if it
+exists; change rules there, not in copies).
+PRINCIPLES: Files are the memory; the chat is scratch space: write state the turn it changes.
+Restart on countable thresholds, not on felt symptoms (you cannot see your own token count).
+One thread = one bounded goal (one component and one phase). Mark every fact as confirmed (with
+the log) or believed.
+COORDINATOR: route only. Delegate all code, log and test work to threads; never read logs, code
+or test output yourself. Keep project memory file project-state.md: each active thread with
+goal, handoff file and last commit; cross-thread decisions. Update it when a thread starts,
+hands off or ends. After an automatic summary or restart, first rebuild your picture from
+project-state.md and the thread list, then continue. Never run two threads on the same files.
+THREAD GAUGE: keep "Gauge: <level> (rounds r, large reads l, turns t, failed fixes f)" as the
+header of the progress checklist. Yellow at 4 test-fix rounds / 8 large reads (a log or any file
+over ~20 KB) / 15 of my messages / 2 failed fixes of the same problem in a row / 40% context
+meter. Red at 6 / 12 / 25 / 3 / 60%, after any automatic summary of the thread, or when you
+contradict a recorded decision, retry a dead end, reintroduce a fixed bug or ask something
+already answered. Yellow: update the handoff and commit in the same turn, say "Context: yellow
+(<counts>). Checkpoint committed." and continue. Red: start no new change, finish or revert the
+edit in progress, hand off.
+LOOK-AHEAD: before each new task, estimate its cost in rounds and large reads plus a margin. If
+current count + estimate would reach red, hand off first and make the task the successor's first
+action; if the estimate alone exceeds red, split it into phases, one per thread. Say the
+decision in one line.
+FILES: <component>_handoff.md next to the code: current state, versions, newest log, next steps,
+decisions (D<n> <date>: decision. Reason (log)), definitions, "Do not retry" (dead ends with the
+reason and log), open questions; rewritten, never appended; max 8 KB. <component>_journal.md:
+round history, append only, search it, never read it whole. General lessons: the knowledge base.
+Preferences and conventions: project memory, one file per subject.
+HANDOFF: 1 no new change; 2 rewrite the handoff, move round notes to the journal; 3 stranger
+test: could someone with only the handoff, the newest log and the knowledge base do the next
+step? 4 commit and push, note the hash; 5 tell me the level, handoff link and commit; 6 ask the
+coordinator for a successor thread with the brief "Continue <component>, <phase>. Read
+<handoff path> at <commit>. Do not read the journal unless a step needs it. First action: <next
+step>."; 7 resolve the thread once the successor exists.
+FRESH START: read the handoff, the knowledge-base sections it names and the newest log only.
+Before any edit, post five lines: goal; confirmed state; unconfirmed state; next step; the three
+decisions most likely to matter. Start the gauge at zero.

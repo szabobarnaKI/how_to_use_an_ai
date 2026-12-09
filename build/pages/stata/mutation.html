@@ -1,0 +1,104 @@
+<h1>Mutation testing</h1>
+<p class="lede">How I check that the tests themselves are good: plant one small bug at a time in a finished command and see whether the test suite notices. With an AI writing both the code and the tests, this is the check I trust most.</p>
+
+<h2 id="why">Why passing tests are not enough</h2>
+<p>When every test passes, there are two possible reasons: the code is right, or the tests check too little. A test file can run every line of a command and still never look at the answer. That is easy to miss in tests the AI wrote, because they look thorough. Coverage ("every line ran") does not help here; it says nothing about whether a wrong result would have been caught.</p>
+<p>Mutation testing asks the question directly. A <strong>mutant</strong> is a copy of the command with one deliberate, plausible bug: a <code>&lt;</code> turned into <code>&lt;=</code>, a <code>markout</code> line removed, <code>`level'</code> replaced by 95, a <code>sqrt()</code> dropped so a variance is used as a standard error. The test suite runs against each mutant:</p>
+<ul>
+  <li><strong>killed</strong>: some test failed, so the tests would have caught this bug;</li>
+  <li><strong>survived</strong>: every test passed, so a real bug of this kind would slip through.</li>
+</ul>
+<p>The <strong>mutation score</strong> is killed / (killed + survived). Each survivor is a concrete, named hole in the tests, which is much more useful than a vague feeling that "more tests would be good".</p>
+
+<h2 id="tools">The tools: stmutate</h2>
+<p>I built a small Stata package for this with the AI, <a href="https://github.com/szabobarnaKI/stmutate"><code>stmutate</code></a>. It fits the same loop as everything else on this site: the code lives in the repository, the mutants run in my own Stata, and the logs go back with <a href="ghlog.html"><code>ghlog</code></a>.</p>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Command</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>mutgen</code></td><td>Reads the command's <code>.ado</code> and Mata code and writes a <em>manifest</em>: a table of mutants, one bug each, sampled across bug types. It also adds coverage probes (a line that stops with error 9999 at the start of each block) and, on request, lints for features newer than Stata 16 and for weak error tests.</td></tr>
+<tr><td><code>mutrun</code></td><td>Runs the test suite twice on the unchanged code (the baseline), then once per mutant, each in its own batch Stata, several in parallel with a time limit. Writes a results file and the score.</td></tr>
+<tr><td><code>mutdata</code></td><td>Mutates the <em>data</em> instead of the code: one missing value, an all-missing or string variable, 0 or 1 observations, a huge value, shuffled rows. Checks that the result is the same as dropping the rows, a clean error, or unchanged under a new row order.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="codewrap"><pre><code>net install stmutate, from("https://raw.githubusercontent.com/szabobarnaKI/stmutate/main/") replace
+net get stmutate, from("https://raw.githubusercontent.com/szabobarnaKI/stmutate/main/")  // tutorial files + AI prompt
+help stmutate_guide</code></pre></div>
+<p class="note">It needs Stata 16 or newer (tested on Stata 19; Stata 16 support is assumed, not confirmed). The tutorial runs on a toy command, <code>mutdemo</code>, in a few minutes.</p>
+
+<h3 id="ops">Which bugs it plants</h3>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Type</th><th>Example</th><th>Type</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td>REL</td><td><code>&lt;</code> ↔ <code>&lt;=</code>, <code>==</code> ↔ <code>!=</code></td><td>SMP</td><td><code>markout</code>, <code>if `touse'</code> removed</td></tr>
+<tr><td>LOG</td><td><code>&amp;</code> ↔ <code>|</code></td><td>SRT</td><td>sort part of <code>bysort g (t):</code> removed</td></tr>
+<tr><td>NEG</td><td>a <code>!</code> removed</td><td>WGT</td><td>weights dropped, <code>fweight</code> → <code>aweight</code></td></tr>
+<tr><td>ARI</td><td><code>+</code> ↔ <code>-</code>, <code>*</code> ↔ <code>/</code></td><td>OPT</td><td>option defaults +1, <code>`level'</code> → 95</td></tr>
+<tr><td>CON</td><td>1.96, 0.975, integers ±1</td><td>RET</td><td>a <code>return</code>/<code>ereturn</code> line deleted</td></tr>
+<tr><td>MIS</td><td><code>&amp; !missing(x)</code> removed</td><td>ERR</td><td><code>confirm</code>, <code>error</code>, <code>capture</code> removed</td></tr>
+<tr><td>XMS</td><td><code>x &lt; .</code> → <code>x != .</code> (extended missing)</td><td>DEL</td><td>a <code>generate</code>/<code>replace</code>/assignment deleted</td></tr>
+<tr><td>MAC</td><td><code>local x = exp</code> → <code>local x exp</code></td><td>MAT</td><td><code>:*</code> → <code>*</code>, a transpose removed</td></tr>
+<tr><td>VAR</td><td><code>sqrt()</code> removed</td><td>AI</td><td>hand-written by a fresh AI reviewer (below)</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="round">One round</h2>
+<p>A mutation round has its own runner on my computer, just like the <a href="testing.html">ordinary test runner</a>:</p>
+<div class="codewrap"><pre><code>* run_mycmd_mut.do (kept on your computer)
+local dev "C:/work/mycmd"
+discard
+ghpull ado/mycmd/, repo(yourname/ai_communication) dir("`dev'") cd
+log using mycmd_mut.log, text replace name(mlog)
+mutgen mycmd*.ado, saving(mycmd_mutants.tsv) replace testlint(test_mycmd.do)
+mutrun using mycmd_mutants.tsv, test(test_mycmd.do) jobs(auto) replace
+log close mlog
+capture noisily ghlog using mycmd_mut.log, repo(yourname/ai_communication) path(logs/mycmd/)
+capture noisily ghlog using mutrun_results.tsv, repo(yourname/ai_communication) path(logs/mycmd/)
+capture noisily ntfy "mycmd mutation run finished", topic(your_secret_topic_name)</code></pre></div>
+<p>A first run on a real command takes one to three hours on my laptop, so I start it in the evening and let <a href="notify.html"><code>ntfy</code></a> tell me when it is done. Then the AI reads the results and sorts every survivor into one of four groups:</p>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Survivor is…</th><th>Meaning</th><th>What happens</th></tr></thead>
+<tbody>
+<tr><td><strong>a test gap</strong></td><td>A real bug of this kind would go unnoticed.</td><td>A new test that kills it.</td></tr>
+<tr><td><strong>equivalent</strong></td><td>No input can tell the mutant from the original (e.g. a bound that is never reached).</td><td>Marked <code>equivalent</code> in the manifest, with a one-line reason.</td></tr>
+<tr><td><strong>dead code</strong></td><td>The line can't be reached, often an internal-error guard.</td><td>Noted; removed or kept at the next revision.</td></tr>
+<tr><td><strong>tolerated</strong></td><td>It changes only something cosmetic, like spacing in a display.</td><td>Marked <code>tolerated</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Then only the survivors run again against the extended tests:</p>
+<div class="codewrap"><pre><code>mutrun using mycmd_mutants.tsv, test(test_mycmd.do) survivors(mutrun_results.tsv) nobaseline saving(rerun.tsv) replace</code></pre></div>
+
+<h2 id="rules">The rules I keep</h2>
+<ul>
+  <li><strong>A survivor gets a new test, not a code change</strong>, unless a test shows that the current code breaks what the help file promises. Mutation testing judges the tests; it is not a licence to rewrite a validated command.</li>
+  <li><strong>"Equivalent" needs a reason</strong> on one line. "Probably harmless" is not a reason. When in doubt, it is a test gap.</li>
+  <li><strong>Weaknesses go to a backlog</strong> (<code>ado/mycmd/revision_backlog.md</code>), handled when the command is next revised, not in the middle of a mutation round.</li>
+  <li><strong>New tests also go into the certification script</strong>, one check per weakness found, so the release gate gets stronger too (see <a href="validation.html">certification</a>).</li>
+  <li><strong>Commands that call each other</strong> are mutated together: list both files in <code>mutgen</code>, so each mutant changes one of them and the batch Statas load the development copies, not installed ones.</li>
+</ul>
+
+<h2 id="ai">Bugs a fresh AI would make</h2>
+<p>Automatic operators find mechanical slips. The bugs that worry me more are plausible logic errors: matching groups by position instead of by value, a degrees-of-freedom correction dropped, an option quietly not passed on to an inner command. For those, I open a <strong>new conversation</strong> that has not seen how the code was written, give it the help file as the specification, the source and the test file, and ask for 20 to 40 such bugs written as manifest rows. The prompt comes with the package (<code>mutant_prompt.md</code>, via <code>net get</code>). <code>mutgen ..., replace</code> keeps these rows when it regenerates the rest.</p>
+<div class="callout">
+  <span class="label">What I learned from the first command</span>
+  <p>On <code>stcoxem</code>, a Cox frailty command whose ordinary tests all passed, the first run killed only 64 of 182 mutants. Of the survivors, 81 were real test gaps; the rest were equivalent or cosmetic. Two rounds of new tests closed every gap. The hand-written AI mutants were the hardest to kill: only 9 of 32 died in the first run. And all 8 option mutants survived: no test had checked that a non-default option actually changed the result.</p>
+</div>
+
+<h2 id="speed">Keeping it affordable</h2>
+<ul>
+  <li><strong>One processor per batch Stata.</strong> With Stata/MP every batch job would try to use all cores; <code>mutrun</code> sets one each, so <code>jobs()</code> parallel jobs use about that many cores.</li>
+  <li><strong><code>jobs(auto)</code></strong> picks a starting number from the processors available and lowers the count when other programs need the computer, so I can keep working.</li>
+  <li><strong>Fail fast.</strong> When <code>mutrun</code> is running it, my test file stops at the first failure and can run a quicker tier; a killed mutant then costs seconds, not the whole suite.</li>
+  <li><strong>Kill history.</strong> With <code>history()</code>, each mutant first runs the tests that killed similar mutants before. Verdicts (equivalent, tolerated) are remembered, so they are not run and judged again.</li>
+  <li><strong>Timeouts are not kills</strong> until a rerun at fewer parallel jobs repeats them: a busy laptop makes honest survivors slow.</li>
+  <li><strong>Check your licence</strong> allows several Stata processes at once before using more than one job.</li>
+</ul>
+
+<h2 id="threads">Organising the work</h2>
+<p>A mutation campaign produces a lot to read: a long results file, many survivors, and source lines for each. That is exactly what fills an AI conversation, so I run it as a series of <a href="../coordinator.html">threads</a>, one phase each: generate and run a wave; triage the survivors of one part of the code; write the tests for that part; rerun the survivors. Each thread ends with a handoff naming the newest results file and which survivors are still open, so the next one starts from there and nothing is judged twice.</p>
+<p class="note">On <code>stpaf</code>, the first wave scored 76.6%, and 18 of 391 coverage probes were never reached: a missing test or dead code at each of those places. The triage is going on in threads as I write this.</p>

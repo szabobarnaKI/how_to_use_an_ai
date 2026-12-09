@@ -6,11 +6,17 @@
   <dt>Certification script</dt><dd>A complete set of tests, re-run before every release.</dd>
   <dt>Commit</dt><dd>A saved, dated change in a repository. Any earlier version can be restored.</dd>
   <dt>Context window</dt><dd>How much text an AI can consider at once in one conversation. Quality drops as it fills, well before it is completely full.</dd>
+  <dt>Context gauge</dt><dd>A one-line count kept by each AI thread (test rounds, large files read, messages, failed fixes) that tells it when to save its state and hand over to a fresh thread.</dd>
+  <dt>Coordinator</dt><dd>The main chat of a project. It plans and hands work to threads, but does not read code or logs itself.</dd>
+  <dt>Equivalent mutant</dt><dd>A mutant that no input can tell apart from the original code, so no test can kill it.</dd>
   <dt>Handoff note</dt><dd>A short file that lets a new conversation continue where the previous one stopped.</dd>
   <dt>Knowledge base</dt><dd>Your growing list of lessons learned, read by the AI before it writes code.</dd>
+  <dt>Mutant</dt><dd>A copy of the code with one small deliberate bug, used to check whether the tests notice it (<a href="stata/mutation.html">mutation testing</a>). Killed: a test failed. Survived: all tests passed.</dd>
+  <dt>Mutation score</dt><dd>Killed mutants as a share of killed plus survived.</dd>
   <dt>Personal access token</dt><dd>A password-like key that lets a program use your GitHub account, limited to what you allow.</dd>
   <dt>Repository</dt><dd>A project folder with full version history, here kept on GitHub. "Private" means only you and people you invite can see it.</dd>
   <dt>Runner</dt><dd>A short script on your computer that fetches the newest code and starts the tests.</dd>
   <dt>SAP</dt><dd>Statistical analysis plan: the pre-specified description of every analysis in a study.</dd>
   <dt>Simulated data</dt><dd>Artificial data with known properties. Safe to share, and ideal for tests.</dd>
+  <dt>Thread</dt><dd>A sub-conversation that the main chat opens for one bounded job, such as one command and one phase.</dd>
 </dl>
