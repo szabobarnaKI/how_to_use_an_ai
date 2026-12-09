@@ -61,10 +61,11 @@ document.querySelectorAll('.codewrap').forEach(function(w){
 FOOT = '''<footer>
   <p>Written by Barna Szabó-Söderberg. <a href="@@ROOT@@feedback.html?from=@@PAGE@@">Send feedback</a><br>
   This website was created with the help of Claude AI (Opus 5.5, Anthropic).</p>
-  <p>The Stata commands mentioned (ghpull, ghlog, ntfy, alarm, help2pdf) were developed with substantial assistance from AI under human supervision.</p>
+  <p>The Stata commands mentioned (ghpull, ghlog, ntfy, alarm, help2pdf, stmutate) were developed with substantial assistance from AI under human supervision.</p>
 </footer>'''
 
 NAV = [('index.html', 'Home', 'home'), ('principles.html', 'Principles', 'principles'),
+       ('coordinator.html', 'Main chat and threads', 'coord'),
        ('stata.html', 'Stata in practice', 'stata'), ('ai-setup.html', 'AI setup text', 'setup'),
        ('feedback.html', 'Feedback', 'feedback')]
 
@@ -72,6 +73,7 @@ def page(fn, title, desc, frag, active):
     r = '../' * fn.count('/')
     body = rd('pages/' + frag)
     body = body.replace('@@PROMPT@@', html.escape(rd('prompt_general.txt').rstrip(), quote=False))
+    body = body.replace('@@COORDPROMPT@@', html.escape(rd('prompt_coordinator.txt').rstrip(), quote=False))
     body = body.replace('@@STATAPROMPT@@', html.escape(rd('prompt_stata.txt').rstrip(), quote=False))
     body = body.replace('@@FORMKEY@@', html.escape(FORM_KEY))
     foot = '' if fn == 'feedback.html' else FOOT.replace('@@ROOT@@', r).replace('@@PAGE@@', fn)
@@ -118,6 +120,7 @@ S = 'stata/'
 PAGES = [
     ('index.html', 'Working with AI on research code', 'Notes from one researcher to another on using AI assistants for analysis plans, statistical code and its testing.', 'home.html', 'home'),
     ('principles.html', 'Principles – Working with AI on research code', 'Principles for working with AI assistants on analysis plans and research code: shared repository, automatic tests, notifications, validation, a knowledge base and handoffs.', 'principles.html', 'principles'),
+    ('coordinator.html', 'A main chat with threads – Working with AI on research code', 'Organising AI work when a main chat is restarted automatically and delegates jobs to threads: context gauge, handoff files and standing rules to copy.', 'coordinator.html', 'coord'),
     ('ai-setup.html', 'AI setup text – Working with AI on research code', 'Standing instructions for any AI assistant, with a Stata add-on.', 'ai-setup.html', 'setup'),
        ('glossary.html', 'Glossary – Working with AI on research code', 'Short explanations of the terms used on this site: repository, commit, token, runner, knowledge base and more.', 'glossary.html', 'principles'),
     ('feedback.html', 'Feedback – Working with AI on research code', 'Send feedback, corrections or questions about this site.', 'feedback.html', 'feedback'),
@@ -129,12 +132,13 @@ PAGES = [
     (S + 'notify.html', 'ntfy and alarm – Stata in practice', 'ntfy and alarm: notifications from Stata when a run finishes.', 'stata/notify.html', 'stata'),
     (S + 'workflow.html', 'A debugging round and long projects – Stata in practice', 'One debugging round with the AI, and handoff notes for long projects.', 'stata/workflow.html', 'stata'),
     (S + 'validation.html', 'Certification and validation – Stata in practice', 'Certification scripts, known answers, identities and external validation of Stata commands.', 'stata/validation.html', 'stata'),
+    (S + 'mutation.html', 'Mutation testing – Stata in practice', 'Mutation testing of Stata commands with stmutate: plant one bug at a time and check that the tests catch it.', 'stata/mutation.html', 'stata'),
     (S + 'knowledge-base.html', 'The knowledge base – Stata in practice', 'A Stata/Mata knowledge base that the AI reads before writing code.', 'stata/knowledge-base.html', 'stata'),
     (S + 'publishing.html', 'Publishing a finished command – Stata in practice', 'Version lines, AI disclosure, PDF help files and net install packages.', 'stata/publishing.html', 'stata'),
 ]
 for p in PAGES:
     page(*p)
 
-gp, sp = rd('prompt_general.txt').rstrip(), rd('prompt_stata.txt').rstrip()
+gp, sp, cp = rd('prompt_general.txt').rstrip(), rd('prompt_stata.txt').rstrip(), rd('prompt_coordinator.txt').rstrip()
 open(os.path.join(OUT, 'ai-setup-prompt.md'), 'w', encoding='utf-8').write(
-    "# Standing instructions for an AI assistant\n\nPaste the general block into your AI's persistent instructions (custom instructions, memory or project instructions) and fill in the <angle-bracket> parts. If you develop Stata commands, add the Stata block too.\n\n## General\n\n```text\n" + gp + "\n```\n\n## Stata add-on\n\n```text\n" + sp + "\n```\n")
+    "# Standing instructions for an AI assistant\n\nPaste the general block into your AI's persistent instructions (custom instructions, memory or project instructions) and fill in the <angle-bracket> parts. If your AI tool has a main chat that delegates to threads (sub-conversations), add the coordinator block. If you develop Stata commands, add the Stata block too.\n\n## General\n\n```text\n" + gp + "\n```\n\n## Main chat and threads add-on\n\n```text\n" + cp + "\n```\n\n## Stata add-on\n\n```text\n" + sp + "\n```\n")
