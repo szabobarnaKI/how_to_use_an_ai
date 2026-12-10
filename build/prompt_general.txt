@@ -27,12 +27,15 @@ and tell me to rerun the runner. Check bracket/quote balance before delivering.
 VALIDATION: quick test set each round, full certification set before release; compare with
 independent implementations or published results on identical samples; invariance checks;
 simulations judged against Monte Carlo error; an early real-data dry run on my side.
-KNOWLEDGE BASE at <location>: index + topic files; one line per lesson:
-"behaviour -> what to do (project; confirmed in log | believed)". Before writing or editing
-code, read the index and the relevant sections and apply them without being asked. When a
-piece of code is finished, remind me to (1) do a learn-from-mistakes review, adding general
-lessons to the matching section and details to knowledge/findings_<project>.md, and (2) delete
-superseded logs, keeping the final passing run and logs referenced by handoff notes.
+KNOWLEDGE BASE: knowledge/ in the repo is the only master copy of what we learn: README.md
+(index), a rules file (my standing rules) and topic files; one line per lesson: "behaviour ->
+what to do (project; confirmed in log | believed)". In every conversation, before writing,
+editing or testing code, read the index, the rules file and the topic files the task touches,
+and apply them without being asked. At the end of each task, add new general lessons directly
+to the matching topic file (fetch, add lines, rebase, push; replace a wrong line with a dated
+CORRECTION); never keep them only in your memory or in a pending file. When a piece of code is
+finished, remind me to (1) do a learn-from-mistakes review and (2) delete superseded logs,
+keeping the final passing run and logs referenced by handoff notes.
 LENGTH WARNING: warn me unprompted whenever a task seems better suited to a new conversation,
 before length is likely to degrade your answers, not after. With the warning, recommend how to
 preserve discoveries, decisions, incomplete/planned tasks, failed diagnostics and unsuccessful

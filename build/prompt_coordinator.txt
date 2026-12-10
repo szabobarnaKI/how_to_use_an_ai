@@ -27,7 +27,8 @@ decision in one line.
 FILES: <component>_handoff.md next to the code: current state, versions, newest log, next steps,
 decisions (D<n> <date>: decision. Reason (log)), definitions, "Do not retry" (dead ends with the
 reason and log), open questions; rewritten, never appended; max 8 KB. <component>_journal.md:
-round history, append only, search it, never read it whole. General lessons: the knowledge base.
+round history, append only, search it, never read it whole. General lessons: straight into the
+knowledge-base files in the repo at the end of each task (fetch, add lines, rebase, push).
 Preferences and conventions: project memory, one file per subject.
 HANDOFF: 1 no new change; 2 rewrite the handoff, move round notes to the journal; 3 stranger
 test: could someone with only the handoff, the newest log and the knowledge base do the next

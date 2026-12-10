@@ -1,16 +1,24 @@
 <h1>The knowledge base</h1>
-<p class="lede">The knowledge base from <a href="../principles.html#p6">principle 6</a>, as I keep it for Stata: an index plus five topic files that the AI reads before it writes any code.</p>
+<p class="lede">The knowledge base from <a href="../principles.html#p6">principle 6</a>, as I keep it for Stata: a folder <code>knowledge/</code> in my private repository with an index, my standing rules and topic files, which the AI reads before it writes or tests any code.</p>
+
+<h2 id="where">One master copy, in the repository</h2>
+<p>The knowledge base used to live in the AI's built-in memory. I moved it to the repository for three reasons: the memory filled up quickly; threads in a <a href="../coordinator.html">project with a main chat</a> could read the memory but not write to it, so their lessons got stuck in side files; and two copies of the same lesson drift apart. Now <code>knowledge/</code> is the <strong>only master copy</strong> of everything learned, and the AI's memory holds just a pointer to it.</p>
 
 <h2 id="sections">Sections</h2>
 <div class="tablewrap">
 <table>
-<thead><tr><th>Section</th><th>What goes in</th></tr></thead>
+<thead><tr><th>File</th><th>What goes in</th></tr></thead>
 <tbody>
-<tr><td>Ado programming and macros</td><td>Numeric precision, <code>syntax</code>, <code>r()</code>/<code>e()</code> returns, <code>marksample</code>, macro expansion, quoting, SMCL</td></tr>
-<tr><td>Mata and frames</td><td>Mata pitfalls, programs in memory, capturing output, frames</td></tr>
-<tr><td>Estimation and survival</td><td><code>stcox</code>, <code>streg</code>, <code>stset</code>/<code>stsplit</code>, <code>mi</code> and postestimation behaviour</td></tr>
-<tr><td>Graphics, files and IT</td><td>Graph sizes and export, Java in ado-files and <code>.jar</code> plugins, <code>shell</code>, Word output, institutional restrictions</td></tr>
-<tr><td>Testing practice</td><td>The exact <code>ghpull</code>/<code>ghlog</code> syntax, runner and test file conventions, reloading, assertions, fixtures</td></tr>
+<tr><td><code>README.md</code></td><td>The index: which file holds what, and which to read for which task</td></tr>
+<tr><td><code>kb_rules.md</code></td><td>My standing rules for Stata work: decisions, not observed behaviour (e.g. precise numbers in scalars, never an option together with its <code>no</code> form)</td></tr>
+<tr><td><code>kb_ado_macros.md</code></td><td>Numeric precision, <code>syntax</code>, <code>r()</code>/<code>e()</code> returns, <code>marksample</code>, macro expansion, quoting, SMCL</td></tr>
+<tr><td><code>kb_mata_frames.md</code></td><td>Mata pitfalls, programs in memory, capturing output, frames</td></tr>
+<tr><td><code>kb_estimation_survival.md</code></td><td><code>stcox</code>, <code>streg</code>, <code>stset</code>/<code>stsplit</code>, <code>mi</code> and postestimation behaviour</td></tr>
+<tr><td><code>kb_graphics_files.md</code></td><td>Graph sizes and export, Java in ado-files and <code>.jar</code> plugins, <code>shell</code>, Word output, institutional restrictions</td></tr>
+<tr><td><code>kb_testing.md</code></td><td>The exact <code>ghpull</code>/<code>ghlog</code> syntax, runner and test file conventions, reloading, assertions, fixtures</td></tr>
+<tr><td><code>test_patterns.md</code></td><td>Which code feature calls for which test, and lessons from <a href="mutation.html">mutation testing</a></td></tr>
+<tr><td><code>process_lessons.md</code></td><td>How AI sessions introduced their own bugs (untested constructs, half-done edits, the wrong folder) and what to do instead</td></tr>
+<tr><td><code>log_reading.md</code>, <code>stata16_compat.md</code></td><td>How to read a test log quickly; features newer than Stata 16</td></tr>
 </tbody>
 </table>
 </div>
@@ -33,8 +41,22 @@
 
 <h2 id="use">How it is used and updated</h2>
 <ul>
-  <li><strong>Read automatically.</strong> A standing instruction tells the AI to read the index and the relevant sections before it writes any Stata code.</li>
-  <li><strong>Updated when a command is finished.</strong> The AI reminds me to do the learn-from-mistakes review: general lessons go into the matching section, details go into <code>knowledge/stata_findings_&lt;cmd&gt;.md</code>, and old logs are cleaned up, keeping the final passing run.</li>
+  <li><strong>Read automatically, everywhere.</strong> In every chat, project and thread, before writing, editing or testing Stata code, the AI reads the index, the rules file and the files the task touches; before writing tests also the test patterns and process lessons. Only the parts it needs, not everything.</li>
+  <li><strong>Written directly, at the end of each task.</strong> New general lessons go straight into the matching <code>kb_*.md</code> file, not into memory and not into a "pending" file to be merged later. Per-command details stay in that command's handoff and journal.</li>
+  <li><strong>Safe with several threads.</strong> Threads may add lessons at the same time, so each one fetches the newest version right before editing, adds or corrects lines without rewriting the file, rebases and pushes. A lesson that turns out wrong is replaced by a dated <code>CORRECTION</code>, never left next to the new one.</li>
+  <li><strong>Reviewed when a command is finished.</strong> The AI reminds me to do the learn-from-mistakes review and to clean up superseded logs, keeping the final passing run and the logs that handoffs refer to.</li>
 </ul>
+
+<h2 id="instruction">The instruction in my account settings</h2>
+<p>This is the text I keep in the AI's account-wide instructions, so it applies in every conversation without my asking. Adapt the repository name and file names:</p>
+<div class="codewrap"><pre><code>Stata/Mata knowledge base: my private GitHub repo &lt;owner/repo&gt;, folder knowledge/, is the only
+master copy of everything learned in my Stata/Mata work (Stata behaviour, testing practice, process
+lessons, my standing rules). In every chat, Project and Project thread, before writing, editing or
+testing Stata/Mata code: attach or clone that repo and read knowledge/README.md (index),
+knowledge/kb_rules.md and the knowledge/kb_*.md files the task touches; before writing tests also
+knowledge/test_patterns.md and knowledge/process_lessons.md. Do this without being asked. At the
+end of each task or learn-from-mistakes review, add new general findings directly to the matching
+knowledge/kb_*.md file (fetch, add lines, rebase, push); do not keep them in memory or in pending
+files.</code></pre></div>
 
 <p class="back"><a href="../stata.html">← Stata in practice</a></p>

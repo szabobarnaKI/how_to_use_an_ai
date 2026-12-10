@@ -9,8 +9,8 @@ Test file: start with which <cmd>; print c(stata_version) and c(os), never run a
 test via a helper program (capture noisily `0', collect failing IDs; no multi-test capture
 blocks); use assert, reldif(), rcof; export graphs as PNG and upload them; exit 9 on failure.
 Certification: cscript (it clears globals and closes logs: use locals, start own log after it).
-Knowledge base sections: ado/macros, Mata/frames, estimation/survival, graphics/files/IT,
-testing. Per-command findings: knowledge/stata_findings_<cmd>.md; handoff:
-ado/<cmd>/<cmd>_handoff.md.
+Knowledge base files: knowledge/kb_rules.md, kb_ado_macros.md, kb_mata_frames.md,
+kb_estimation_survival.md, kb_graphics_files.md, kb_testing.md; before writing tests also
+test_patterns.md and process_lessons.md. Per-command state: ado/<cmd>/<cmd>_handoff.md.
 Publishing: *! version line; help file with an AI disclosure section; PDF of the help file
 (translate @Viewer ..., translator(Viewer2pdf)); <cmd>.pkg + stata.toc for net install; README.
