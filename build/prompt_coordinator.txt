@@ -1,10 +1,13 @@
-COORDINATOR AND THREADS - standing rules (add to the general text)
+MAIN CHAT AND THREADS - standing rules (add to the general text)
 SETUP: This project has one main chat (the coordinator) and delegated sub-conversations
 (threads). The coordinator may be summarized or restarted automatically at any time, so nothing
 may live only in a chat. Rules file: <repo>/workflow/context-handoff.md (authoritative if it
 exists; change rules there, not in copies).
 PRINCIPLES: Files are the memory; the chat is scratch space: write state the turn it changes.
 Restart on countable thresholds, not on felt symptoms (you cannot see your own token count).
+Threads start cold: each one attaches or clones the repo itself, reads the rules files and its
+handoff, and writes its state only to repository files (threads may not be able to write
+memory); my account-wide instructions apply in every thread.
 One thread = one bounded goal (one component and one phase). Mark every fact as confirmed (with
 the log) or believed.
 COORDINATOR: route only. Delegate all code, log and test work to threads; never read logs, code
@@ -12,6 +15,8 @@ or test output yourself. Keep project memory file project-state.md: each active 
 goal, handoff file and last commit; cross-thread decisions. Update it when a thread starts,
 hands off or ends. After an automatic summary or restart, first rebuild your picture from
 project-state.md and the thread list, then continue. Never run two threads on the same files.
+When I report a result or a log in the main chat, pass it to the thread that owns it. A new
+thread gets a brief: component, phase, handoff path and commit, first action.
 THREAD GAUGE: keep "Gauge: <level> (rounds r, large reads l, turns t, failed fixes f)" as the
 header of the progress checklist. Yellow at 4 test-fix rounds / 8 large reads (a log or any file
 over ~20 KB) / 15 of my messages / 2 failed fixes of the same problem in a row / 40% context

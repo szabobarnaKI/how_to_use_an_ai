@@ -185,6 +185,10 @@ footer{border-top:1px solid var(--line);margin-top:3.5rem;padding-top:1rem;font-
   <li><strong>The main chat routes, it does not work.</strong> It never reads logs, code or test output itself, because those are what fill a context fastest.</li>
   <li><strong>Every fact is marked</strong> as confirmed (with the log that shows it) or only believed.</li>
 </ol>
+<div class="callout warn">
+  <span class="label">Threads start cold</span>
+  <p>A new thread knows nothing of the main chat's conversation. It sees my account-wide instructions and the project instructions, and it has to attach or clone the repository itself. In my setup, threads can also read the AI's memory but not write to it. That is why everything a thread needs, and everything it learns, lives in repository files: its handoff, its journal and the <a href="stata/knowledge-base.html">knowledge base</a>.</p>
+</div>
 
 <h2 id="gauge">The context gauge</h2>
 <p>Each thread keeps a one-line gauge at the top of its progress checklist, for example <code>Gauge: green (rounds 2, large reads 5, turns 7, failed fixes 0)</code>. The first row that matches sets the level:</p>
@@ -247,16 +251,19 @@ Do not read the journal unless a step needs it. First action: write tests for su
 <p>Because the main chat only routes, an automatic restart costs almost nothing: it reads one short file and knows which threads exist, what they are doing and where their notes are.</p>
 
 <h2 id="text">Standing rules to copy</h2>
-<p>Three pieces of text set this up. The first goes once into your account-wide preferences (in Claude: Settings, personal preferences), so it applies in every project:</p>
+<p>Three pieces of text set this up, on top of the <a href="ai-setup.html#general">general instructions</a>. The first goes once into your account-wide preferences (in Claude: Settings, personal preferences), so it applies in every project and thread. A second account-wide line, for the <a href="stata/knowledge-base.html#instruction">knowledge base</a>, makes every thread read and write the lessons in the repository:</p>
 <div class="codewrap"><pre><code>In projects with a main chat and threads, and in long coding sessions, follow my context-handoff rules: write state to files as you go, keep the context gauge on the checklist, report it at yellow, hand off at red, and before each new task hand off first if the task would not fit before red. Repository paths are in the repository's instructions file.</code></pre></div>
 <p>The second is the rule set itself. Put it in the project instructions, or better, as <code>workflow/context-handoff.md</code> in your repository with a pointer to it from the repository's instructions file (<code>CLAUDE.md</code> or similar), so there is one copy to change. It adds to the <a href="ai-setup.html">general AI setup text</a>; fill in the parts in angle brackets:</p>
-<div class="codewrap"><pre><code>COORDINATOR AND THREADS - standing rules (add to the general text)
+<div class="codewrap"><pre><code>MAIN CHAT AND THREADS - standing rules (add to the general text)
 SETUP: This project has one main chat (the coordinator) and delegated sub-conversations
 (threads). The coordinator may be summarized or restarted automatically at any time, so nothing
 may live only in a chat. Rules file: &lt;repo&gt;/workflow/context-handoff.md (authoritative if it
 exists; change rules there, not in copies).
 PRINCIPLES: Files are the memory; the chat is scratch space: write state the turn it changes.
 Restart on countable thresholds, not on felt symptoms (you cannot see your own token count).
+Threads start cold: each one attaches or clones the repo itself, reads the rules files and its
+handoff, and writes its state only to repository files (threads may not be able to write
+memory); my account-wide instructions apply in every thread.
 One thread = one bounded goal (one component and one phase). Mark every fact as confirmed (with
 the log) or believed.
 COORDINATOR: route only. Delegate all code, log and test work to threads; never read logs, code
@@ -264,6 +271,8 @@ or test output yourself. Keep project memory file project-state.md: each active 
 goal, handoff file and last commit; cross-thread decisions. Update it when a thread starts,
 hands off or ends. After an automatic summary or restart, first rebuild your picture from
 project-state.md and the thread list, then continue. Never run two threads on the same files.
+When I report a result or a log in the main chat, pass it to the thread that owns it. A new
+thread gets a brief: component, phase, handoff path and commit, first action.
 THREAD GAUGE: keep "Gauge: &lt;level&gt; (rounds r, large reads l, turns t, failed fixes f)" as the
 header of the progress checklist. Yellow at 4 test-fix rounds / 8 large reads (a log or any file
 over ~20 KB) / 15 of my messages / 2 failed fixes of the same problem in a row / 40% context

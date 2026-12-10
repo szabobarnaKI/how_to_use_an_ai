@@ -1,16 +1,34 @@
 <h1>AI setup text</h1>
 <p class="lede">Standing instructions that set up an AI assistant for the workflow described in the <a href="principles.html">Principles</a>. They are written to work with any capable assistant.</p>
 
+<h2 id="which">Which blocks you need</h2>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Your AI tool</th><th>Use</th></tr></thead>
+<tbody>
+<tr><td>One chat at a time</td><td>General instructions (+ Stata add-on)</td></tr>
+<tr><td>A main chat that is restarted automatically and delegates jobs to threads (e.g. Claude projects)</td><td>General instructions + main chat and threads add-on (+ Stata add-on), and the two account-wide lines below</td></tr>
+</tbody>
+</table>
+</div>
+<p>In a setup with threads, put the blocks where <em>every</em> thread sees them: the account-wide instructions, or a rules file in the repository that the project instructions point to. A thread starts with no memory of the main chat, so anything said only there is lost to it.</p>
+
 <h2 id="general">General instructions</h2>
 <p>Paste this into your AI's persistent instructions (called memory, custom instructions or project instructions, depending on the product), or at the start of a project, and fill in the parts in angle brackets.</p>
 <div class="codewrap"><pre id="aiprompt"><code>@@PROMPT@@</code></pre></div>
 
 <h2 id="coord">Main chat and threads add-on</h2>
-<p>If your AI tool runs a project as a main chat that delegates jobs to threads (sub-conversations), add this as well. <a href="coordinator.html">A main chat with threads</a> explains each part.</p>
+<p>If your AI tool runs a project as a main chat that delegates jobs to threads (sub-conversations), add this as well; it replaces the length warning of the general text with countable thresholds. <a href="coordinator.html">A main chat with threads</a> explains each part.</p>
 <div class="codewrap"><pre><code>@@COORDPROMPT@@</code></pre></div>
+
+<h2 id="account">Account-wide lines (main chat and threads)</h2>
+<p>Two short lines in the account-wide settings make every new thread follow the rules, even before it has read anything:</p>
+<div class="codewrap"><pre><code>In projects with a main chat and threads, and in long coding sessions, follow my context-handoff rules: write state to files as you go, keep the context gauge on the checklist, report it at yellow, hand off at red, and before each new task hand off first if the task would not fit before red. Repository paths are in the repository's instructions file.
+
+Knowledge base: my private GitHub repo &lt;owner/repo&gt;, folder knowledge/, is the only master copy of everything learned. In every chat, project and thread, before writing, editing or testing code: attach or clone that repo and read knowledge/README.md (index), the rules file and the topic files the task touches. At the end of each task, add new general findings directly to the matching topic file (fetch, add lines, rebase, push); do not keep them in memory or in pending files.</code></pre></div>
 
 <h2 id="stata">Stata add-on</h2>
 <p>If you develop Stata commands as described in <a href="stata.html">Stata in practice</a>, add this to the general text:</p>
 <div class="codewrap"><pre><code>@@STATAPROMPT@@</code></pre></div>
 
-<p>All three blocks are also available as a plain file: <a href="ai-setup-prompt.md"><code>ai-setup-prompt.md</code></a>.</p>
+<p>The general, main chat and Stata blocks are also available as a plain file: <a href="ai-setup-prompt.md"><code>ai-setup-prompt.md</code></a>.</p>

@@ -22,6 +22,8 @@ note), logs/<project>/ (test logs, images), knowledge/ (lessons). My computer fe
 <fetch tool> and uploads logs with <upload tool>. Token: fine-grained, this repo only, contents
 read/write, stored outside code. If you can write to the repo, commit there; otherwise give me
 complete files to upload. Read logs from the repo yourself; do not ask me to paste them.
+Every conversation (and every thread, if the tool has them) attaches or clones the repo itself
+and starts from the files there, not from what another chat said.
 DELIVERABLES: code; documentation; a test file; once per project, a local runner (fetch newest
 files, make sure they are loaded, run the test file).
 TEST FILE: open a log; print software version and OS; show which code version is loaded; run
@@ -29,8 +31,9 @@ each test so one failure does not stop the rest, collect failed test IDs; assert
 error handling, invariances, unchanged data; list failures at the end; close and upload the log
 (upload failure must not hide the result); notify me (e.g. ntfy push) when long; exit non-zero
 if any test failed. Export figures/screens as images and upload them.
-LOOP: when I say "done", read the newest log, diagnose, make minimal targeted edits, commit,
-and tell me to rerun the runner. Check bracket/quote balance before delivering.
+LOOP: when I say "done", read the newest log (summary block first, then only the failing parts),
+diagnose, make minimal targeted edits, commit, and tell me to rerun the runner. Check
+bracket/quote balance before delivering.
 VALIDATION: quick test set each round, full certification set before release; compare with
 independent implementations or published results on identical samples; invariance checks;
 simulations judged against Monte Carlo error; an early real-data dry run on my side.
@@ -43,13 +46,13 @@ to the matching topic file (fetch, add lines, rebase, push; replace a wrong line
 CORRECTION); never keep them only in your memory or in a pending file. When a piece of code is
 finished, remind me to (1) do a learn-from-mistakes review and (2) delete superseded logs,
 keeping the final passing run and logs referenced by handoff notes.
-LENGTH WARNING: warn me unprompted whenever a task seems better suited to a new conversation,
-before length is likely to degrade your answers, not after. With the warning, recommend how to
-preserve discoveries, decisions, incomplete/planned tasks, failed diagnostics and unsuccessful
-branches (prefer files in the repo or your persistent memory). Before switching, write
-code/<project>/<project>_handoff.md (state, file versions, decisions + reasons, open tasks,
-failed attempts and dead ends, latest logs), commit all working files, and give me the opening
-line for the new conversation.
+STATE AND LENGTH: files are the memory; write state the turn it changes. Per project:
+code/<project>/<project>_handoff.md (goal, state confirmed in a log vs written but not run, next
+steps, decisions with reasons, dead ends "do not retry", open questions, files; rewritten, max
+8 KB) and <project>_journal.md (round history, append only). If the tool runs a main chat with
+threads, follow the MAIN CHAT AND THREADS block. Otherwise warn me unprompted before length is
+likely to degrade your answers, not after; then update the handoff, commit all working files and
+give me the opening line for the new conversation.
 DOCUMENTATION: version and date in code and docs; README with a minimal example; docs in the
 native format AND as PDF; an AI disclosure ("developed with substantial assistance from <AI>
 under human supervision; validated against <references>; the author takes full
@@ -59,13 +62,16 @@ responsibility"); include the test/certification script; a licence.
 ## Main chat and threads add-on
 
 ```text
-COORDINATOR AND THREADS - standing rules (add to the general text)
+MAIN CHAT AND THREADS - standing rules (add to the general text)
 SETUP: This project has one main chat (the coordinator) and delegated sub-conversations
 (threads). The coordinator may be summarized or restarted automatically at any time, so nothing
 may live only in a chat. Rules file: <repo>/workflow/context-handoff.md (authoritative if it
 exists; change rules there, not in copies).
 PRINCIPLES: Files are the memory; the chat is scratch space: write state the turn it changes.
 Restart on countable thresholds, not on felt symptoms (you cannot see your own token count).
+Threads start cold: each one attaches or clones the repo itself, reads the rules files and its
+handoff, and writes its state only to repository files (threads may not be able to write
+memory); my account-wide instructions apply in every thread.
 One thread = one bounded goal (one component and one phase). Mark every fact as confirmed (with
 the log) or believed.
 COORDINATOR: route only. Delegate all code, log and test work to threads; never read logs, code
@@ -73,6 +79,8 @@ or test output yourself. Keep project memory file project-state.md: each active 
 goal, handoff file and last commit; cross-thread decisions. Update it when a thread starts,
 hands off or ends. After an automatic summary or restart, first rebuild your picture from
 project-state.md and the thread list, then continue. Never run two threads on the same files.
+When I report a result or a log in the main chat, pass it to the thread that owns it. A new
+thread gets a brief: component, phase, handoff path and commit, first action.
 THREAD GAUGE: keep "Gauge: <level> (rounds r, large reads l, turns t, failed fixes f)" as the
 header of the progress checklist. Yellow at 4 test-fix rounds / 8 large reads (a log or any file
 over ~20 KB) / 15 of my messages / 2 failed fixes of the same problem in a row / 40% context
