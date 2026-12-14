@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stata in practice – Working with AI on research code</title>
-<meta name="description" content="Developing Stata commands with an AI: ghpull, ghlog, runner and test do-files, ntfy, alarm, cscripts, knowledge base and publishing.">
+<meta name="description" content="Developing Stata commands with an AI: ghpull, ghlog, ghrun, awtest, ntfy, alarm, cscripts, mutation testing, knowledge base and publishing.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Code+Pro&display=swap" rel="stylesheet">
 <style>
@@ -130,7 +130,7 @@ footer{border-top:1px solid var(--line);margin-top:3.5rem;padding-top:1rem;font-
 
 <h2 id="background">My starting point</h2>
 <p>I work in Stata on a Windows computer managed by my institution. I can't install desktop AI apps, git, Python or similar tools, there is no shared Stata server, and PowerShell runs in a restricted mode. What I do have is Stata, a browser, and an AI assistant in the browser.</p>
-<p>The trick that made everything possible: <strong>Stata has Java built in</strong>, and Java can talk to GitHub over HTTPS. Since Stata 17 an ado-file can contain its Java code directly, in a <code>java:</code> block. Stata 16 can only call Java that is compiled into a separate <code>.jar</code> file (a Java plugin, called with <code>javacall</code>). That's how I built two small commands, <code>ghpull</code> and <code>ghlog</code>, with the AI. They do the fetching and reporting back from <a href="principles.html#p2">principle 2</a> entirely from inside Stata.</p>
+<p>The trick that made everything possible: <strong>Stata has Java built in</strong>, and Java can talk to GitHub over HTTPS. Since Stata 17 an ado-file can contain its Java code directly, in a <code>java:</code> block. Stata 16 can only call Java that is compiled into a separate <code>.jar</code> file (a Java plugin, called with <code>javacall</code>). That's how I built two small commands, <code>ghpull</code> and <code>ghlog</code>, with the AI. They do the fetching and reporting back from <a href="principles.html#p2">principle 2</a> entirely from inside Stata. A third, <code>ghrun</code>, puts a whole round into one command.</p>
 <p class="note">If <code>git</code> is allowed on your computer, you can use it instead and skip the transport commands. Everything else still applies.</p>
 
 <h2 id="setup">Setup</h2>
@@ -139,17 +139,18 @@ footer{border-top:1px solid var(--line);margin-top:3.5rem;padding-top:1rem;font-
 </ul>
 
 <h2 id="tools">Tools</h2>
-<p>The four commands are published together as the <a href="https://github.com/szabobarnaKI/aiworkflow"><code>aiworkflow</code></a> package.</p>
+<p>The six commands are published together as the <a href="https://github.com/szabobarnaKI/aiworkflow"><code>aiworkflow</code></a> package.</p>
 <ul class="links">
   <li><a href="stata/ghlog.html"><strong>ghlog</strong></a> – send a log, a graph or any other file to the repository.</li>
   <li><a href="stata/ghpull.html"><strong>ghpull</strong></a> – fetch the newest files from the repository and make Stata use them.</li>
-  <li><a href="stata/testing.html"><strong>The runner and the test file</strong></a> – one fixed do-file on my computer, and a test do-file that the AI keeps up to date.</li>
+  <li><a href="stata/ghrun.html"><strong>ghrun and awtest</strong></a> – one line in Stata runs the job the AI prepared in a fresh Stata, and every test file ends with the same summary.</li>
+  <li><a href="stata/testing.html"><strong>The test file and how it is started</strong></a> – the test do-file that the AI keeps up to date, started by <code>ghrun</code> or by a runner do-file.</li>
   <li><a href="stata/notify.html"><strong>ntfy and alarm</strong></a> – a push notification to my phone, or a sound, when a run is finished. Then I can work on something else on my computer in the meantime, or just go and get a coffee, without missing that the test has finished.</li>
 </ul>
 
 <h2 id="working">Working</h2>
 <ul class="links">
-  <li><a href="stata/workflow.html"><strong>A debugging round and long projects</strong></a> – what one round looks like, and how handoff notes carry a project across conversations.</li>
+  <li><a href="stata/workflow.html"><strong>A debugging round and long projects</strong></a> – what one round looks like, the rules that keep it safe, and how handoff notes carry a project across conversations.</li>
   <li><a href="stata/validation.html"><strong>Certification and validation</strong></a> – <code>cscript</code>, known answers, exact identities and comparison with other software.</li>
   <li><a href="stata/mutation.html"><strong>Mutation testing</strong></a> – plant one small bug at a time with <code>stmutate</code> and check that the tests catch it.</li>
   <li><a href="stata/knowledge-base.html"><strong>The knowledge base</strong></a> – how lessons are recorded, read automatically and updated at the end of each command.</li>
@@ -164,7 +165,7 @@ footer{border-top:1px solid var(--line);margin-top:3.5rem;padding-top:1rem;font-
 <footer>
   <p>Written by Barna Szabó-Söderberg. <a href="feedback.html?from=stata.html">Send feedback</a><br>
   This website was created with the help of Claude AI (Opus 5.5, Anthropic).</p>
-  <p>The Stata commands mentioned (ghpull, ghlog, ntfy, alarm, help2pdf, stmutate) were developed with substantial assistance from AI under human supervision.</p>
+  <p>The Stata commands mentioned (ghpull, ghlog, ghrun, awtest, ntfy, alarm, help2pdf, stmutate) were developed with substantial assistance from AI under human supervision.</p>
 </footer>
 </main>
 <aside class="toc-right" aria-label="On this page"><p>On this page</p><ul id="otp"></ul></aside>

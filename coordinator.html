@@ -251,7 +251,7 @@ Do not read the journal unless a step needs it. First action: write tests for su
 <p>Because the main chat only routes, an automatic restart costs almost nothing: it reads one short file and knows which threads exist, what they are doing and where their notes are.</p>
 
 <h2 id="text">Standing rules to copy</h2>
-<p>Three pieces of text set this up, on top of the <a href="ai-setup.html#general">general instructions</a>. The first goes once into your account-wide preferences (in Claude: Settings, personal preferences), so it applies in every project and thread. A second account-wide line, for the <a href="stata/knowledge-base.html#instruction">knowledge base</a>, makes every thread read and write the lessons in the repository:</p>
+<p>Three pieces of text set this up, on top of the <a href="ai-setup.html#general">general instructions</a>. The first goes once into your account-wide preferences (in Claude: Settings, personal preferences), so it applies in every project and thread. The other <a href="ai-setup.html#account">account-wide lines</a> make every thread attach the repository and follow its rules and <a href="stata/knowledge-base.html">knowledge base</a>:</p>
 <div class="codewrap"><pre><code>In projects with a main chat and threads, and in long coding sessions, follow my context-handoff rules: write state to files as you go, keep the context gauge on the checklist, report it at yellow, hand off at red, and before each new task hand off first if the task would not fit before red. Repository paths are in the repository's instructions file.</code></pre></div>
 <p>The second is the rule set itself. Put it in the project instructions, or better, as <code>workflow/context-handoff.md</code> in your repository with a pointer to it from the repository's instructions file (<code>CLAUDE.md</code> or similar), so there is one copy to change. It adds to the <a href="ai-setup.html">general AI setup text</a>; fill in the parts in angle brackets:</p>
 <div class="codewrap"><pre><code>MAIN CHAT AND THREADS - standing rules (add to the general text)
@@ -313,7 +313,7 @@ hand off first if its estimated cost would push the gauge to red.</code></pre></
 <footer>
   <p>Written by Barna Szabó-Söderberg. <a href="feedback.html?from=coordinator.html">Send feedback</a><br>
   This website was created with the help of Claude AI (Opus 5.5, Anthropic).</p>
-  <p>The Stata commands mentioned (ghpull, ghlog, ntfy, alarm, help2pdf, stmutate) were developed with substantial assistance from AI under human supervision.</p>
+  <p>The Stata commands mentioned (ghpull, ghlog, ghrun, awtest, ntfy, alarm, help2pdf, stmutate) were developed with substantial assistance from AI under human supervision.</p>
 </footer>
 </main>
 <aside class="toc-right" aria-label="On this page"><p>On this page</p><ul id="otp"></ul></aside>

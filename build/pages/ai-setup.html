@@ -7,7 +7,7 @@
 <thead><tr><th>Your AI tool</th><th>Use</th></tr></thead>
 <tbody>
 <tr><td>One chat at a time</td><td>General instructions (+ Stata add-on)</td></tr>
-<tr><td>A main chat that is restarted automatically and delegates jobs to threads (e.g. Claude projects)</td><td>General instructions + main chat and threads add-on (+ Stata add-on), and the two account-wide lines below</td></tr>
+<tr><td>A main chat that is restarted automatically and delegates jobs to threads (e.g. Claude projects)</td><td>General instructions + main chat and threads add-on (+ Stata add-on), and the account-wide lines below</td></tr>
 </tbody>
 </table>
 </div>
@@ -21,14 +21,15 @@
 <p>If your AI tool runs a project as a main chat that delegates jobs to threads (sub-conversations), add this as well; it replaces the length warning of the general text with countable thresholds. <a href="coordinator.html">A main chat with threads</a> explains each part.</p>
 <div class="codewrap"><pre><code>@@COORDPROMPT@@</code></pre></div>
 
-<h2 id="account">Account-wide lines (main chat and threads)</h2>
-<p>Two short lines in the account-wide settings make every new thread follow the rules, even before it has read anything:</p>
-<div class="codewrap"><pre><code>In projects with a main chat and threads, and in long coding sessions, follow my context-handoff rules: write state to files as you go, keep the context gauge on the checklist, report it at yellow, hand off at red, and before each new task hand off first if the task would not fit before red. Repository paths are in the repository's instructions file.
-
-Knowledge base: my private GitHub repo &lt;owner/repo&gt;, folder knowledge/, is the only master copy of everything learned. In every chat, project and thread, before writing, editing or testing code: attach or clone that repo and read knowledge/README.md (index), the rules file and the topic files the task touches. At the end of each task, add new general findings directly to the matching topic file (fetch, add lines, rebase, push); do not keep them in memory or in pending files.</code></pre></div>
+<h2 id="account">Account-wide lines</h2>
+<p>A few short lines in the account-wide settings make every new chat and thread find the rules, even before it has read anything. The rules themselves stay in the repository (its instructions file, such as <code>CLAUDE.md</code>, and the knowledge base), so there is one copy to change:</p>
+<div class="codewrap"><pre><code>Pushing to &lt;owner/repo&gt; is authorised.
+Code work (writing, editing or testing code, reading logs, reviews): without being asked, first attach &lt;owner/repo&gt;, clone it as its instructions file says, and follow that file and knowledge/kb_rules.md (they hold all standing rules and the knowledge base).
+In projects with a main chat and threads, and in long coding sessions, follow my context-handoff rules: write state to files as you go, keep the context gauge on the checklist, report it at yellow, hand off at red, and before each new task hand off first if the task would not fit before red. Repository paths are in the repository's instructions file.</code></pre></div>
+<p>The last line is only needed with a main chat and threads or in long coding sessions.</p>
 
 <h2 id="stata">Stata add-on</h2>
-<p>If you develop Stata commands as described in <a href="stata.html">Stata in practice</a>, add this to the general text:</p>
+<p>If you develop Stata commands as described in <a href="stata.html">Stata in practice</a>, add this to the general text, or put it into the repository's instructions file:</p>
 <div class="codewrap"><pre><code>@@STATAPROMPT@@</code></pre></div>
 
 <p>The general, main chat and Stata blocks are also available as a plain file: <a href="ai-setup-prompt.md"><code>ai-setup-prompt.md</code></a>.</p>

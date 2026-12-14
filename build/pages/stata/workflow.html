@@ -1,28 +1,30 @@
 <h1>A debugging round and long projects</h1>
-<p class="lede">What one round of work with the AI looks like once the <a href="testing.html">runner and test file</a> are in place, and how a project survives the switch to a new conversation.</p>
+<p class="lede">What one round of work with the AI looks like once <a href="ghrun.html"><code>ghrun</code></a> and the <a href="testing.html">test file</a> are in place, the few rules that keep it safe and tidy, and how a project survives the switch to a new conversation.</p>
 
 <h2 id="loop">A typical debugging round</h2>
 <ol>
-  <li>I describe what the command should do. The AI reads the <a href="knowledge-base.html">knowledge base</a>, writes <code>mycmd.ado</code>, <code>mycmd.sthlp</code> and <code>test_mycmd.do</code>, and commits them to <code>ado/mycmd/</code>.</li>
-  <li>I type <code>do run_mycmd.do</code> in Stata and go back to other work.</li>
-  <li>My phone buzzes with a green tick or a red light. I type <em>"done, check the log"</em> in the chat.</li>
-  <li>The AI opens the newest log in <code>logs/mycmd/</code>, works out what went wrong, edits only what's needed, and commits.</li>
+  <li>I describe what the command should do. The AI reads the <a href="knowledge-base.html">knowledge base</a>, writes <code>mycmd.ado</code>, <code>mycmd.sthlp</code> and <code>test_mycmd.do</code> in <code>ado/mycmd/</code> and the job file <code>jobs/mycmd/next.do</code>, and commits them.</li>
+  <li>I type <code>ghrun mycmd</code> in Stata. The job runs in a fresh batch Stata; if it is long, I go back to other work and my phone tells me when it is done.</li>
+  <li>Stata prints one line, e.g. <code>ghrun mycmd: rc 9 | 18/20 passed, failed: 3 7 | 41 s | logs/mycmd/…_rc9.log</code>. I type <em>"done"</em> in the chat.</li>
+  <li>The AI reads the summary block of the newest log in <code>logs/mycmd/</code>, then only the failing parts, works out what went wrong, edits only what's needed, and commits.</li>
   <li>Back to step 2, until every test passes.</li>
 </ol>
-<p>In a project with a main chat and threads, the round runs inside the thread for that command: I start the runner and type <em>"done"</em> in that thread, not in the main chat.</p>
+<p>In a project with a main chat and threads, the round runs inside the thread for that command: I type <code>ghrun</code> and <em>"done"</em> in that thread, not in the main chat.</p>
 <p>A round costs me a few seconds of typing. The conversation stays short because no code or logs are pasted into it, and the repository keeps a complete record of what was tested, when, and with which result.</p>
 
-<h2 id="handoff">Long projects: warnings and handoff notes</h2>
-<p>Some commands take weeks and many conversations. The automatic warning from <a href="../principles.html#p7">principle 7</a> tells me when a conversation is getting long enough for quality to suffer. Before we switch, the AI writes <code>ado/mycmd/mycmd_handoff.md</code> with:</p>
+<h2 id="rules">Rules that keep the loop safe and tidy</h2>
 <ul>
-  <li>the current file versions,</li>
-  <li>decisions and their reasons,</li>
-  <li>open and planned tasks,</li>
-  <li>failed diagnostics and dead ends,</li>
-  <li>the latest relevant logs,</li>
+  <li><strong>I start every run myself.</strong> My institution doesn't allow AI work to run unattended. The AI does at most one test-fix round per message from me and never sets up anything that runs code without me. <code>ghrun</code> fits this: it runs only when I type it.</li>
+  <li><strong>A check before every push.</strong> A small script catches the usual slips (an oversized handoff note, a test file without its summary, lint errors in changed Stata files) before they reach me.</li>
+  <li><strong>Version history in one place:</strong> the command's journal, not code comments, package text, handoff notes or the AI's memory.</li>
+  <li><strong>Old logs are deleted only with my OK</strong>, keeping the final passing run and every log a note refers to.</li>
 </ul>
-<p>and it commits all working files. The next conversation starts with:</p>
-<div class="codewrap"><pre><code>Read ado/mycmd/mycmd_handoff.md and the Stata knowledge base, then continue with the open tasks.</code></pre></div>
+<p>The exact wording of these rules for the AI is in the <a href="../ai-setup.html#stata">Stata add-on</a> to the setup text.</p>
+
+<h2 id="handoff">Long projects: warnings and handoff notes</h2>
+<p>Some commands take weeks and many conversations. The automatic warning from <a href="../principles.html#p7">principle 7</a> tells me when a conversation is getting long enough for quality to suffer. Before we switch, the AI rewrites <code>ado/mycmd/mycmd_handoff.md</code>:
+the current state (what a log confirmed, what is only written), next steps, decisions with reasons, dead ends and open questions, and commits all working files. The handoff stays short and current; the round-by-round history goes to the journal. The next conversation starts with:</p>
+<div class="codewrap"><pre><code>Continue mycmd. Read ado/mycmd/mycmd_handoff.md at &lt;commit&gt;. Do not read the journal unless a step needs it. First action: &lt;next step&gt;.</code></pre></div>
 <p>In a project with a main chat and threads, this is routine rather than an exception: each thread has a context gauge with fixed thresholds and hands off on its own. The details, and the standing rules to copy, are on <a href="../coordinator.html">A main chat with threads</a>.</p>
 
 <p class="back"><a href="../stata.html">← Stata in practice</a></p>

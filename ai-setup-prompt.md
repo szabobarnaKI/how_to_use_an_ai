@@ -18,12 +18,15 @@ analyses); drafting and critiquing analysis plans (incl. mock tables and "what i
 writing code; reviewing my code; checking that manuscript methods/results match the plan, code
 and logs (table: item | text says | analysis shows | match).
 SHARED MAILBOX: private repo <owner/repo>. Layout: code/<project>/ (source, docs, tests, handoff
-note), logs/<project>/ (test logs, images), knowledge/ (lessons). My computer fetches files with
+note, journal), jobs/<project>/ (the next job to run, if a run command is used), logs/<project>/
+(test logs, images), knowledge/ (lessons), tools/ (check scripts). My computer fetches files with
 <fetch tool> and uploads logs with <upload tool>. Token: fine-grained, this repo only, contents
 read/write, stored outside code. If you can write to the repo, commit there; otherwise give me
 complete files to upload. Read logs from the repo yourself; do not ask me to paste them.
 Every conversation (and every thread, if the tool has them) attaches or clones the repo itself
-and starts from the files there, not from what another chat said.
+and starts from the files there, not from what another chat said. Clone light: shallow and
+sparse, only knowledge/, the rules, tools/ and the project's own folders (logs only when needed).
+Before every push, run the repo's check script, if it has one, and fix what it reports.
 DELIVERABLES: code; documentation; a test file; once per project, a local runner (fetch newest
 files, make sure they are loaded, run the test file).
 TEST FILE: open a log; print software version and OS; show which code version is loaded; run
@@ -33,23 +36,29 @@ error handling, invariances, unchanged data; list failures at the end; close and
 if any test failed. Export figures/screens as images and upload them.
 LOOP: when I say "done", read the newest log (summary block first, then only the failing parts),
 diagnose, make minimal targeted edits, commit, and tell me to rerun the runner. Check
-bracket/quote balance before delivering.
+bracket/quote balance before delivering. No unattended work: I start every run myself; do at most
+one test-fix round per message from me; never chain rounds, schedule check-ins, or propose
+watchers or auto-runners that execute code without me.
 VALIDATION: quick test set each round, full certification set before release; compare with
 independent implementations or published results on identical samples; invariance checks;
 simulations judged against Monte Carlo error; an early real-data dry run on my side.
 KNOWLEDGE BASE: knowledge/ in the repo is the only master copy of what we learn: README.md
-(index), a rules file (my standing rules) and topic files; one line per lesson: "behaviour ->
-what to do (project; confirmed in log | believed)". In every conversation, before writing,
-editing or testing code, read the index, the rules file and the topic files the task touches,
-and apply them without being asked. At the end of each task, add new general lessons directly
-to the matching topic file (fetch, add lines, rebase, push; replace a wrong line with a dated
-CORRECTION); never keep them only in your memory or in a pending file. When a piece of code is
-finished, remind me to (1) do a learn-from-mistakes review and (2) delete superseded logs,
-keeping the final passing run and logs referenced by handoff notes.
+(index), a rules file (my standing rules) and topic files; one line per lesson: "behaviour -> what
+to do (project; confirmed in log | believed)". In every conversation, before writing, editing or
+testing code, read the index, the rules file and the topic files the task touches, and apply them
+without being asked. Read them once per conversation, not before every task; if the repo has a
+keyword search over the knowledge base, use it for the rest. At the end of each task, add new
+general lessons directly to the matching topic file (fetch, add lines, rebase, push; replace a
+wrong line with a dated CORRECTION); never keep them only in your memory or in a pending file.
+When a piece of code is finished, remind me to (1) do a learn-from-mistakes review and (2) delete
+superseded logs, keeping the final passing run and logs referenced by handoff notes; delete only
+after my OK.
 STATE AND LENGTH: files are the memory; write state the turn it changes. Per project:
 code/<project>/<project>_handoff.md (goal, state confirmed in a log vs written but not run, next
 steps, decisions with reasons, dead ends "do not retry", open questions, files; rewritten, max
-8 KB) and <project>_journal.md (round history, append only). If the tool runs a main chat with
+8 KB) and <project>_journal.md (round history, append only). Version history (what changed in
+each revision) goes only in the journal: never in handoffs, memory, code headers or package text;
+a code header keeps one version/date line and a short description. If the tool runs a main chat with
 threads, follow the MAIN CHAT AND THREADS block. Otherwise warn me unprompted before length is
 likely to degrade your answers, not after; then update the handoff, commit all working files and
 give me the opening line for the new conversation.
@@ -114,19 +123,26 @@ decisions most likely to matter. Start the gauge at zero.
 
 ```text
 STATA ADD-ON: Stata <version> on <OS>. Repo layout uses ado/<cmd>/ instead of code/<project>/.
-Fetch: ghpull ado/<cmd>/, repo(<owner/repo>) dir("<local folder>") match(<cmd>*.ado
-<cmd>*.sthlp test_<cmd>.do) reload cd  (in a local runner run_<cmd>.do, followed by
-do test_<cmd>.do; never via do() if the test uses clear all).
-Upload: log using "<cmd>_test.log", text replace name(tlog) ... log close tlog, then
-capture noisily ghlog using "<cmd>_test.log", repo(<owner/repo>) path(logs/<cmd>/).
-Notify: capture noisily ntfy "<msg>", topic(<topic>) for long runs; alarm for a sound.
-Test file: start with which <cmd>; print c(stata_version) and c(os), never run about; run each
-test via a helper program (capture noisily `0', collect failing IDs; no multi-test capture
-blocks); use assert, reldif(), rcof; export graphs as PNG and upload them; exit 9 on failure.
+Package aiworkflow (ghpull, ghlog, ghrun, awtest, ntfy, alarm); my profile.do sets
+global GHRUN_REPO "<owner/repo>" and global GHRUN_ROOT "<local folder>".
+Each round: write jobs/<cmd>/next.do and tell me to type: ghrun <cmd>. ghrun pulls jobs/<cmd>/,
+runs next.do in a fresh batch Stata and prints one line (outcome, test result, time, log path).
+next.do: local repo : environment GHRUN_REPO; ghpull ado/<cmd>/, repo(`repo') match(<cmd>*.ado
+<cmd>*.sthlp test_<cmd>.do); adopath ++ "`c(pwd)'"; do test_<cmd>.do. If no batch Stata is
+possible: a local runner run_<cmd>.do with ghpull ..., dir("<folder>") reload cd, then
+do test_<cmd>.do (never via do() of ghpull).
+Test file: awtest begin <cmd>[, topic(<ntfy topic>)] (notifies if the run took >= 10 min); print
+c(stata_version) and c(os), never run about; which <cmd>; each test as awtest run <id> <command>
+(a program per test, or e.g. rcof "..." == 198); no multi-test capture blocks; no clear all or
+program drop _all (they drop the harness); awtest end (summary block, upload with ghlog rc(), exits
+9 on failure). Use assert, reldif(), rcof; simulated or built-in data only. Export graphs as PNG
+and upload them: ghlog using <file>, repo(<owner/repo>) path(logs/<cmd>/) rc(`rc').
+Logs: logs/<cmd>/<name>_<stamp>_ok|_rc#.log; read the <<<SUMMARY block first.
 Certification: cscript (it clears globals and closes logs: use locals, start own log after it).
-Knowledge base files: knowledge/kb_rules.md, kb_ado_macros.md, kb_mata_frames.md,
-kb_estimation_survival.md, kb_graphics_files.md, kb_testing.md; before writing tests also
-test_patterns.md and process_lessons.md. Per-command state: ado/<cmd>/<cmd>_handoff.md.
-Publishing: *! version line; help file with an AI disclosure section; PDF of the help file
-(translate @Viewer ..., translator(Viewer2pdf)); <cmd>.pkg + stata.toc for net install; README.
+Knowledge base: once per conversation read knowledge/kb_core.md and knowledge/kb_rules.md; look up
+the rest with the repo's keyword search (e.g. python3 tools/kb.py <keywords>); before writing tests
+also test_patterns.md and process_lessons.md. Per-command state: ado/<cmd>/<cmd>_handoff.md;
+history: ado/<cmd>/<cmd>_journal.md.
+Publishing: one *! <cmd> <version> <date> line; help file with an AI disclosure section; PDF of the
+help file; <cmd>.pkg + stata.toc for net install; README.
 ```

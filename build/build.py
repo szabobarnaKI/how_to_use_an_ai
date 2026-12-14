@@ -61,7 +61,7 @@ document.querySelectorAll('.codewrap').forEach(function(w){
 FOOT = '''<footer>
   <p>Written by Barna Szabó-Söderberg. <a href="@@ROOT@@feedback.html?from=@@PAGE@@">Send feedback</a><br>
   This website was created with the help of Claude AI (Opus 5.5, Anthropic).</p>
-  <p>The Stata commands mentioned (ghpull, ghlog, ntfy, alarm, help2pdf, stmutate) were developed with substantial assistance from AI under human supervision.</p>
+  <p>The Stata commands mentioned (ghpull, ghlog, ghrun, awtest, ntfy, alarm, help2pdf, stmutate) were developed with substantial assistance from AI under human supervision.</p>
 </footer>'''
 
 NAV = [('index.html', 'Home', 'home'), ('principles.html', 'Principles', 'principles'),
@@ -124,13 +124,14 @@ PAGES = [
     ('ai-setup.html', 'AI setup text – Working with AI on research code', 'Standing instructions for any AI assistant, with a Stata add-on.', 'ai-setup.html', 'setup'),
        ('glossary.html', 'Glossary – Working with AI on research code', 'Short explanations of the terms used on this site: repository, commit, token, runner, knowledge base and more.', 'glossary.html', 'principles'),
     ('feedback.html', 'Feedback – Working with AI on research code', 'Send feedback, corrections or questions about this site.', 'feedback.html', 'feedback'),
-    ('stata.html', 'Stata in practice – Working with AI on research code', 'Developing Stata commands with an AI: ghpull, ghlog, runner and test do-files, ntfy, alarm, cscripts, knowledge base and publishing.', 'stata.html', 'stata'),
+    ('stata.html', 'Stata in practice – Working with AI on research code', 'Developing Stata commands with an AI: ghpull, ghlog, ghrun, awtest, ntfy, alarm, cscripts, mutation testing, knowledge base and publishing.', 'stata.html', 'stata'),
     (S + 'repository.html', 'Repository and token – Stata in practice', 'Setting up a private GitHub repository and a fine-grained access token.', 'stata/repository.html', 'stata'),
     (S + 'ghlog.html', 'ghlog – Stata in practice', 'ghlog: upload a log or any file from Stata to a GitHub repository.', 'stata/ghlog.html', 'stata'),
     (S + 'ghpull.html', 'ghpull – Stata in practice', 'ghpull: fetch updated files from a GitHub repository into Stata and reload them.', 'stata/ghpull.html', 'stata'),
-    (S + 'testing.html', 'The runner and the test file – Stata in practice', 'A fixed local runner do-file and an AI-maintained test do-file that logs, uploads and notifies.', 'stata/testing.html', 'stata'),
+    (S + 'ghrun.html', 'ghrun and awtest – Stata in practice', 'ghrun runs a job from GitHub in a fresh batch Stata; awtest gives test do-files one structure and a summary block.', 'stata/ghrun.html', 'stata'),
+    (S + 'testing.html', 'The test file and how it is started – Stata in practice', 'An AI-maintained test do-file built with awtest, started by ghrun or a local runner do-file.', 'stata/testing.html', 'stata'),
     (S + 'notify.html', 'ntfy and alarm – Stata in practice', 'ntfy and alarm: notifications from Stata when a run finishes.', 'stata/notify.html', 'stata'),
-    (S + 'workflow.html', 'A debugging round and long projects – Stata in practice', 'One debugging round with the AI, and handoff notes for long projects.', 'stata/workflow.html', 'stata'),
+    (S + 'workflow.html', 'A debugging round and long projects – Stata in practice', 'One debugging round with the AI, the rules that keep it safe, and handoff notes for long projects.', 'stata/workflow.html', 'stata'),
     (S + 'validation.html', 'Certification and validation – Stata in practice', 'Certification scripts, known answers, identities and external validation of Stata commands.', 'stata/validation.html', 'stata'),
     (S + 'mutation.html', 'Mutation testing – Stata in practice', 'Mutation testing of Stata commands with stmutate: plant one bug at a time and check that the tests catch it.', 'stata/mutation.html', 'stata'),
     (S + 'knowledge-base.html', 'The knowledge base – Stata in practice', 'A Stata/Mata knowledge base that the AI reads before writing code.', 'stata/knowledge-base.html', 'stata'),

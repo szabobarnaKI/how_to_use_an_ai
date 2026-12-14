@@ -1,16 +1,23 @@
 STATA ADD-ON: Stata <version> on <OS>. Repo layout uses ado/<cmd>/ instead of code/<project>/.
-Fetch: ghpull ado/<cmd>/, repo(<owner/repo>) dir("<local folder>") match(<cmd>*.ado
-<cmd>*.sthlp test_<cmd>.do) reload cd  (in a local runner run_<cmd>.do, followed by
-do test_<cmd>.do; never via do() if the test uses clear all).
-Upload: log using "<cmd>_test.log", text replace name(tlog) ... log close tlog, then
-capture noisily ghlog using "<cmd>_test.log", repo(<owner/repo>) path(logs/<cmd>/).
-Notify: capture noisily ntfy "<msg>", topic(<topic>) for long runs; alarm for a sound.
-Test file: start with which <cmd>; print c(stata_version) and c(os), never run about; run each
-test via a helper program (capture noisily `0', collect failing IDs; no multi-test capture
-blocks); use assert, reldif(), rcof; export graphs as PNG and upload them; exit 9 on failure.
+Package aiworkflow (ghpull, ghlog, ghrun, awtest, ntfy, alarm); my profile.do sets
+global GHRUN_REPO "<owner/repo>" and global GHRUN_ROOT "<local folder>".
+Each round: write jobs/<cmd>/next.do and tell me to type: ghrun <cmd>. ghrun pulls jobs/<cmd>/,
+runs next.do in a fresh batch Stata and prints one line (outcome, test result, time, log path).
+next.do: local repo : environment GHRUN_REPO; ghpull ado/<cmd>/, repo(`repo') match(<cmd>*.ado
+<cmd>*.sthlp test_<cmd>.do); adopath ++ "`c(pwd)'"; do test_<cmd>.do. If no batch Stata is
+possible: a local runner run_<cmd>.do with ghpull ..., dir("<folder>") reload cd, then
+do test_<cmd>.do (never via do() of ghpull).
+Test file: awtest begin <cmd>[, topic(<ntfy topic>)] (notifies if the run took >= 10 min); print
+c(stata_version) and c(os), never run about; which <cmd>; each test as awtest run <id> <command>
+(a program per test, or e.g. rcof "..." == 198); no multi-test capture blocks; no clear all or
+program drop _all (they drop the harness); awtest end (summary block, upload with ghlog rc(), exits
+9 on failure). Use assert, reldif(), rcof; simulated or built-in data only. Export graphs as PNG
+and upload them: ghlog using <file>, repo(<owner/repo>) path(logs/<cmd>/) rc(`rc').
+Logs: logs/<cmd>/<name>_<stamp>_ok|_rc#.log; read the <<<SUMMARY block first.
 Certification: cscript (it clears globals and closes logs: use locals, start own log after it).
-Knowledge base files: knowledge/kb_rules.md, kb_ado_macros.md, kb_mata_frames.md,
-kb_estimation_survival.md, kb_graphics_files.md, kb_testing.md; before writing tests also
-test_patterns.md and process_lessons.md. Per-command state: ado/<cmd>/<cmd>_handoff.md.
-Publishing: *! version line; help file with an AI disclosure section; PDF of the help file
-(translate @Viewer ..., translator(Viewer2pdf)); <cmd>.pkg + stata.toc for net install; README.
+Knowledge base: once per conversation read knowledge/kb_core.md and knowledge/kb_rules.md; look up
+the rest with the repo's keyword search (e.g. python3 tools/kb.py <keywords>); before writing tests
+also test_patterns.md and process_lessons.md. Per-command state: ado/<cmd>/<cmd>_handoff.md;
+history: ado/<cmd>/<cmd>_journal.md.
+Publishing: one *! <cmd> <version> <date> line; help file with an AI disclosure section; PDF of the
+help file; <cmd>.pkg + stata.toc for net install; README.

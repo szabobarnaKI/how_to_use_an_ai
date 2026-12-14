@@ -11,7 +11,7 @@
 <p>The <strong>mutation score</strong> is killed / (killed + survived). Each survivor is a concrete, named hole in the tests, which is much more useful than a vague feeling that "more tests would be good".</p>
 
 <h2 id="tools">The tools: stmutate</h2>
-<p>I built a small Stata package for this with the AI, <a href="https://github.com/szabobarnaKI/stmutate"><code>stmutate</code></a>. It fits the same loop as everything else on this site: the code lives in the repository, the mutants run in my own Stata, and the logs go back with <a href="ghlog.html"><code>ghlog</code></a>.</p>
+<p>I built a small Stata package for this with the AI, <a href="https://github.com/szabobarnaKI/stmutate"><code>stmutate</code></a>. It fits the same loop as everything else on this site: the code lives in the repository, the mutants run in batch Stata sessions on my computer, and the logs go back with <a href="ghlog.html"><code>ghlog</code></a>.</p>
 <div class="tablewrap">
 <table>
 <thead><tr><th>Command</th><th>What it does</th></tr></thead>
@@ -46,18 +46,19 @@ help stmutate_guide</code></pre></div>
 </div>
 
 <h2 id="round">One round</h2>
-<p>A mutation round has its own runner on my computer, just like the <a href="testing.html">ordinary test runner</a>:</p>
-<div class="codewrap"><pre><code>* run_mycmd_mut.do (kept on your computer)
-local dev "C:/work/mycmd"
-discard
-ghpull ado/mycmd/, repo(yourname/ai_communication) dir("`dev'") cd
+<p>A mutation round is a <a href="ghrun.html"><code>ghrun</code></a> job like any other: the AI writes <code>jobs/mycmd_mut/next.do</code>, and I type <code>ghrun mycmd_mut</code>.</p>
+<div class="codewrap"><pre><code>* jobs/mycmd_mut/next.do -- mutation round, written by the AI
+local repo : environment GHRUN_REPO
+ghpull ado/mycmd/, repo(`repo')
+adopath ++ "`c(pwd)'"
 log using mycmd_mut.log, text replace name(mlog)
 mutgen mycmd*.ado, saving(mycmd_mutants.tsv) replace testlint(test_mycmd.do)
 mutrun using mycmd_mutants.tsv, test(test_mycmd.do) jobs(auto) replace
 log close mlog
-capture noisily ghlog using mycmd_mut.log, repo(yourname/ai_communication) path(logs/mycmd/)
-capture noisily ghlog using mutrun_results.tsv, repo(yourname/ai_communication) path(logs/mycmd/)
+capture noisily ghlog using mycmd_mut.log, repo(`repo') path(logs/mycmd/)
+capture noisily ghlog using mutrun_results.tsv, repo(`repo') path(logs/mycmd/)
 capture noisily ntfy "mycmd mutation run finished", topic(your_secret_topic_name)</code></pre></div>
+<p>The test file is the ordinary one, built with <a href="ghrun.html#awtest"><code>awtest</code></a>. When <code>mutrun</code> runs it, <code>awtest</code> notices and stops at the first failing test, without uploading or notifying. Without <code>ghrun</code>, the same lines work in a <a href="testing.html#runner">runner do-file</a>.</p>
 <p>A first run on a real command takes one to three hours on my laptop, so I start it in the evening and let <a href="notify.html"><code>ntfy</code></a> tell me when it is done. Then the AI reads the results and sorts every survivor into one of four groups:</p>
 <div class="tablewrap">
 <table>
@@ -93,7 +94,7 @@ capture noisily ntfy "mycmd mutation run finished", topic(your_secret_topic_name
 <ul>
   <li><strong>One processor per batch Stata.</strong> With Stata/MP every batch job would try to use all cores; <code>mutrun</code> sets one each, so <code>jobs()</code> parallel jobs use about that many cores.</li>
   <li><strong><code>jobs(auto)</code></strong> picks a starting number from the processors available and lowers the count when other programs need the computer, so I can keep working.</li>
-  <li><strong>Fail fast.</strong> When <code>mutrun</code> is running it, my test file stops at the first failure and can run a quicker tier; a killed mutant then costs seconds, not the whole suite.</li>
+  <li><strong>Fail fast.</strong> When <code>mutrun</code> is running it, the test file stops at the first failure (<code>awtest</code> does this by itself) and can run a quicker tier; a killed mutant then costs seconds, not the whole suite.</li>
   <li><strong>Kill history.</strong> With <code>history()</code>, each mutant first runs the tests that killed similar mutants before. Verdicts (equivalent, tolerated) are remembered, so they are not run and judged again.</li>
   <li><strong>Timeouts are not kills</strong> until a rerun at fewer parallel jobs repeats them: a busy laptop makes honest survivors slow.</li>
   <li><strong>Check your licence</strong> allows several Stata processes at once before using more than one job.</li>
