@@ -63,6 +63,10 @@ main li{margin:.25em 0}
 ul.links{padding-left:1.3rem}
 ul.links li{margin:.35em 0}
 /* callouts and quiet notes */
+details.ai{border:1px solid var(--line);border-radius:4px;padding:.6em 1.1em;margin:1.2em 0;background:var(--nav)}
+details.ai>summary{cursor:pointer;font-weight:700}
+details.ai[open]>summary{margin-bottom:.6em}
+details.ai h4{margin:1.1em 0 .4em}
 .callout{border-left:4px solid var(--accent);background:var(--accent-soft);padding:.75em 1.1em;border-radius:0 4px 4px 0;margin:1.2em 0}
 .callout.warn{border-color:var(--warn);background:var(--warn-soft)}
 .callout .label{display:block;font-weight:700;margin-bottom:.25em}
@@ -190,8 +194,19 @@ footer{border-top:1px solid var(--line);margin-top:3.5rem;padding-top:1rem;font-
   <p>A new thread knows nothing of the main chat's conversation. It sees my account-wide instructions and the project instructions, and it has to attach or clone the repository itself. In my setup, threads can also read the AI's memory but not write to it. That is why everything a thread needs, and everything it learns, lives in repository files: its handoff, its journal and the <a href="stata/knowledge-base.html">knowledge base</a>.</p>
 </div>
 
-<h2 id="gauge">The context gauge</h2>
-<p>Each thread keeps a one-line gauge at the top of its progress checklist, for example <code>Gauge: green (rounds 2, large reads 5, turns 7, failed fixes 0)</code>. The first row that matches sets the level:</p>
+<h2 id="practice">How it works in practice</h2>
+<ul>
+  <li><strong>A context gauge.</strong> Each thread counts what fills its context: test-fix rounds, large files read, my messages, failed fixes of the same problem. At <em>yellow</em> it saves its state and carries on; at <em>red</em> it stops and hands off. Before each new task it checks whether the task would push it to red, and if so hands off first.</li>
+  <li><strong>Everything in files.</strong> Each command has a short handoff note (current state, next steps, decisions, dead ends) and a journal with the history. Lessons go to the <a href="stata/knowledge-base.html">knowledge base</a>; the main chat keeps a one-page list of active threads.</li>
+  <li><strong>A routine handoff.</strong> The thread rewrites its handoff note, checks that a stranger could continue from it, commits, and asks the main chat for a successor with a one-line brief. The successor starts by restating the state in five lines. If I see a mistake there, I correct it before any code is touched; that habit has caught more misunderstandings than any other.</li>
+  <li><strong>The main chat only routes.</strong> It never reads code or logs, so an automatic restart costs it almost nothing: it reads its one-page list and knows where everything is.</li>
+</ul>
+<p>I see very little of this: a one-line note at yellow, and at red the link to the handoff and the brief for the next thread.</p>
+
+<details class="ai">
+<summary>Full details: thresholds, files and handoff steps (for the AI that sets this up)</summary>
+<h4>Context gauge</h4>
+<p>Kept as the header of the thread's progress checklist, e.g. <code>Gauge: green (rounds 2, large reads 5, turns 7, failed fixes 0)</code>. The first row that matches sets the level:</p>
 <div class="tablewrap">
 <table>
 <thead><tr><th>Signal since the thread started</th><th>Yellow</th><th>Red</th></tr></thead>
@@ -206,13 +221,8 @@ footer{border-top:1px solid var(--line);margin-top:3.5rem;padding-top:1rem;font-
 </tbody>
 </table>
 </div>
-<p><strong>Yellow</strong>: the thread updates its handoff file, commits, says so in one line and carries on. <strong>Red</strong>: it starts no new change, finishes or reverts the edit in progress, and hands off. The numbers are starting values. When something goes wrong, the thread notes the gauge at that moment in the journal, so the thresholds can be tuned later.</p>
-<div class="callout">
-  <span class="label">Look ahead, not just behind</span>
-  <p>Before each new task the thread estimates what it will cost in rounds and large reads, plus a margin. If the current count plus the estimate would reach red, it hands off <em>first</em> and makes the task the successor's first step. If the task alone would exceed red, it is split into phases, one per thread. A line like <em>"Look-ahead: next task ~4 rounds, 3 used, would reach red. Handing off first."</em> is all I see.</p>
-</div>
-
-<h2 id="files">Where things are written</h2>
+<p>Yellow: update the handoff, commit, say <code>Context: yellow (&lt;counts&gt;). Checkpoint committed.</code> and continue. Red: start no new change, finish or revert the edit in progress, hand off. Look-ahead before each new task: if the current count plus the task's estimated rounds and large reads (plus a margin) would reach red, hand off first and make the task the successor's first action; if the task alone exceeds red, split it into phases, one per thread. Note the gauge in the journal whenever something goes wrong, so the thresholds can be tuned.</p>
+<h4>Where things are written</h4>
 <div class="tablewrap">
 <table>
 <thead><tr><th>What</th><th>Where</th><th>Rule</th></tr></thead>
@@ -227,28 +237,23 @@ footer{border-top:1px solid var(--line);margin-top:3.5rem;padding-top:1rem;font-
 </tbody>
 </table>
 </div>
-<p>The handoff file has a fixed shape: goal of the phase; state, split into <em>confirmed in a log</em> and <em>written but not yet run</em>; next steps in order; decisions; definitions; do not retry; open questions for me; files. The 8 KB limit matters: a handoff that grows into a diary costs every successor a large read.</p>
-
-<h2 id="handoff">A handoff, step by step</h2>
+<h4>Handoff file</h4>
+<p>Sections: goal of the phase; state (<em>confirmed in a log</em> / <em>written but not yet run</em>); next steps in order; decisions; definitions; do not retry; open questions; files. At most 8 KB, rewritten, never appended.</p>
+<h4>Handoff steps</h4>
 <ol>
-  <li>No new change; the edit in progress is finished or reverted.</li>
-  <li>The handoff is rewritten from the template, and finished round notes move to the journal.</li>
-  <li><strong>Stranger test:</strong> could someone with only this file, the newest log and the knowledge base do the next step? Whatever is missing is added.</li>
-  <li>Commit and push; the commit hash is noted.</li>
-  <li>The thread tells me the level, the handoff link and the commit.</li>
-  <li>It asks the main chat to open a successor thread with a one-line brief:</li>
+  <li>No new change; finish or revert the edit in progress.</li>
+  <li>Rewrite the handoff from the template; move finished round notes to the journal.</li>
+  <li>Stranger test: could someone with only this file, the newest log and the knowledge base do the next step? Add what is missing.</li>
+  <li>Commit and push; note the hash.</li>
+  <li>Tell me the level, the handoff link and the commit.</li>
+  <li>Ask the main chat for a successor thread with the brief below; resolve the thread once it exists.</li>
 </ol>
-<div class="codewrap"><pre><code>Continue stpaf, phase 4 (survivor triage). Read ado/stpaf/stpaf_mut_handoff.md at 3f2c1ab.
-Do not read the journal unless a step needs it. First action: write tests for survivors 436 and 439.</code></pre></div>
-<p>The successor reads the handoff, the knowledge-base sections it names, and the newest log, nothing else. Before its first edit it posts five lines: the goal, what is confirmed, what is not, the next step, and the three decisions most likely to matter. If I see a mistake in those five lines, I correct it before any code is touched. That restatement has caught more misunderstandings than any other single habit.</p>
-
-<h2 id="coordinator">What the main chat does</h2>
-<ul>
-  <li>It hands every piece of code, log or test work to a thread, one per command and phase, and never lets two threads work on the same files.</li>
-  <li>It keeps <code>project-state.md</code> current: each active thread with its goal, handoff file and last commit, and decisions that concern several threads.</li>
-  <li>It has its own small gauge: yellow after it has read any log or code itself, or after about 30 messages (then it rewrites <code>project-state.md</code>); red after an automatic summary or a routing mistake (then it rebuilds <code>project-state.md</code> from the thread list and tells me).</li>
-</ul>
-<p>Because the main chat only routes, an automatic restart costs almost nothing: it reads one short file and knows which threads exist, what they are doing and where their notes are.</p>
+<div class="codewrap"><pre><code>Continue &lt;cmd&gt;, &lt;phase&gt;. Read ado/&lt;cmd&gt;/&lt;cmd&gt;_handoff.md at &lt;commit&gt;.
+Do not read the journal unless a step needs it. First action: &lt;next step&gt;.</code></pre></div>
+<p>The successor reads the handoff, the knowledge-base sections it names and the newest log only; before its first edit it posts five lines (goal; confirmed; not confirmed; next step; the three decisions most likely to matter) and starts its gauge at zero.</p>
+<h4>Main chat</h4>
+<p>Delegates all code, log and test work to threads, one per command and phase, never two on the same files. Keeps <code>project-state.md</code> in project memory (each active thread with goal, handoff file, last commit; cross-thread decisions). Its own gauge: yellow after reading any log or code itself or after about 30 messages (rewrite <code>project-state.md</code>); red after an automatic summary or a routing mistake (rebuild <code>project-state.md</code> from the thread list and tell me).</p>
+</details>
 
 <h2 id="text">Standing rules to copy</h2>
 <p>Three pieces of text set this up, on top of the <a href="ai-setup.html#general">general instructions</a>. The first goes once into your account-wide preferences (in Claude: Settings, personal preferences), so it applies in every project and thread. The other <a href="ai-setup.html#account">account-wide lines</a> make every thread attach the repository and follow its rules and <a href="stata/knowledge-base.html">knowledge base</a>:</p>
@@ -308,7 +313,7 @@ hand off first if its estimated cost would push the gauge to red.</code></pre></
 <p class="note">In Claude the rule set can also be saved as a skill, so it loads by itself whenever a project or a long coding session starts. The text is the same either way.</p>
 
 <h2 id="without">Without threads</h2>
-<p>Nothing here needs a project with threads. In a single long chat or a command-line coding session, the gauge and the handoff work the same way; the only difference is step 6: instead of asking a main chat for a successor, the AI gives me the brief as the opening line for a new conversation.</p>
+<p>Nothing here needs a project with threads. In a single long chat or a command-line coding session, the gauge and the handoff work the same way; the only difference is the last step of the handoff: instead of asking a main chat for a successor, the AI gives me the brief as the opening line for a new conversation.</p>
 
 <footer>
   <p>Written by Barna Szabó-Söderberg. <a href="feedback.html?from=coordinator.html">Send feedback</a><br>

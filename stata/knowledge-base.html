@@ -63,6 +63,10 @@ main li{margin:.25em 0}
 ul.links{padding-left:1.3rem}
 ul.links li{margin:.35em 0}
 /* callouts and quiet notes */
+details.ai{border:1px solid var(--line);border-radius:4px;padding:.6em 1.1em;margin:1.2em 0;background:var(--nav)}
+details.ai>summary{cursor:pointer;font-weight:700}
+details.ai[open]>summary{margin-bottom:.6em}
+details.ai h4{margin:1.1em 0 .4em}
 .callout{border-left:4px solid var(--accent);background:var(--accent-soft);padding:.75em 1.1em;border-radius:0 4px 4px 0;margin:1.2em 0}
 .callout.warn{border-color:var(--warn);background:var(--warn-soft)}
 .callout .label{display:block;font-weight:700;margin-bottom:.25em}
@@ -132,6 +136,9 @@ footer{border-top:1px solid var(--line);margin-top:3.5rem;padding-top:1rem;font-
 <p>The knowledge base used to live in the AI's built-in memory. I moved it to the repository for three reasons: the memory filled up quickly; threads in a <a href="../coordinator.html">project with a main chat</a> could read the memory but not write to it, so their lessons got stuck in side files; and two copies of the same lesson drift apart. Now <code>knowledge/</code> is the <strong>only master copy</strong> of everything learned, and the AI's memory holds just a pointer to it.</p>
 
 <h2 id="sections">Sections</h2>
+<p>A short index, my standing rules, a core file with the lessons that apply to almost every task, and topic files: Stata programming, Mata, estimation, graphics and files, testing, and how AI sessions introduced their own bugs.</p>
+<details class="ai">
+<summary>All files and what goes in them (for the AI that sets this up)</summary>
 <div class="tablewrap">
 <table>
 <thead><tr><th>File</th><th>What goes in</th></tr></thead>
@@ -150,6 +157,7 @@ footer{border-top:1px solid var(--line);margin-top:3.5rem;padding-top:1rem;font-
 </tbody>
 </table>
 </div>
+</details>
 
 <h2 id="entries">Example entries</h2>
 <p>A few real entries, to show the style:</p>
