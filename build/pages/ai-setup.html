@@ -15,6 +15,9 @@
 
 <h2 id="general">General instructions</h2>
 <p>Paste this into your AI's persistent instructions (called memory, custom instructions or project instructions, depending on the product), or at the start of a project, and fill in the parts in angle brackets.</p>
+<div class="callout"><span class="label">Give the AI write access</span>
+<p>The workflow is efficient only if the AI can write to the repository itself: commit code and job files, update handoff notes and add lessons to the knowledge base. With read access alone it can still work, but then it hands you every file to upload, and the shared mailbox loses most of its point. Allow writing for your one repository in the AI's GitHub connection, and make it a standing rule, so the AI doesn't stop to ask before each push, for example as one of the <a href="#account">account-wide lines</a>: <code>Pushing to &lt;owner/repo&gt; is authorised.</code></p>
+</div>
 <div class="codewrap"><pre id="aiprompt"><code>@@PROMPT@@</code></pre></div>
 
 <h2 id="coord">Main chat and threads add-on</h2>

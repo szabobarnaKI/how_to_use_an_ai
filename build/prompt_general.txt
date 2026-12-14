@@ -48,13 +48,17 @@ superseded logs, keeping the final passing run and logs referenced by handoff no
 after my OK.
 STATE AND LENGTH: files are the memory; write state the turn it changes. Per project:
 code/<project>/<project>_handoff.md (goal, state confirmed in a log vs written but not run, next
-steps, decisions with reasons, dead ends "do not retry", open questions, files; rewritten, max
-8 KB) and <project>_journal.md (round history, append only). Version history (what changed in
-each revision) goes only in the journal: never in handoffs, memory, code headers or package text;
-a code header keeps one version/date line and a short description. If the tool runs a main chat with
+steps, decisions with reasons, dead ends "do not retry", open questions, files; rewritten, max 8
+KB) and <project>_journal.md (round history, append only). Version history (what changed in each
+revision) goes only in the journal: never in handoffs, memory, code headers or package text; a
+code header keeps one version/date line and a short description. If the tool runs a main chat with
 threads, follow the MAIN CHAT AND THREADS block. Otherwise warn me unprompted before length is
 likely to degrade your answers, not after; then update the handoff, commit all working files and
-give me the opening line for the new conversation.
+give me the opening line for the new conversation. In long coding sessions, also keep the context
+gauge on your progress checklist: count test-fix rounds, large reads (a log or any file over ~20
+KB), my messages and failed fixes of the same problem in a row; yellow at 4 / 8 / 15 / 2 (update
+the handoff, commit, say so in one line), red at 6 / 12 / 25 / 3 or after any automatic summary
+(hand off).
 DOCUMENTATION: version and date in code and docs; README with a minimal example; docs in the
 native format AND as PDF; an AI disclosure ("developed with substantial assistance from <AI>
 under human supervision; validated against <references>; the author takes full

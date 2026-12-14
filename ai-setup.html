@@ -146,6 +146,9 @@ footer{border-top:1px solid var(--line);margin-top:3.5rem;padding-top:1rem;font-
 
 <h2 id="general">General instructions</h2>
 <p>Paste this into your AI's persistent instructions (called memory, custom instructions or project instructions, depending on the product), or at the start of a project, and fill in the parts in angle brackets.</p>
+<div class="callout"><span class="label">Give the AI write access</span>
+<p>The workflow is efficient only if the AI can write to the repository itself: commit code and job files, update handoff notes and add lessons to the knowledge base. With read access alone it can still work, but then it hands you every file to upload, and the shared mailbox loses most of its point. Allow writing for your one repository in the AI's GitHub connection, and make it a standing rule, so the AI doesn't stop to ask before each push, for example as one of the <a href="#account">account-wide lines</a>: <code>Pushing to &lt;owner/repo&gt; is authorised.</code></p>
+</div>
 <div class="codewrap"><pre id="aiprompt"><code>RESEARCH-CODE WORKFLOW - standing instructions
 CONTEXT: I am a researcher working in &lt;language/software + version&gt; on &lt;OS&gt;. Constraints:
 &lt;e.g. cannot install desktop AI apps or git; no server&gt;. I take final responsibility; you assist.
@@ -196,13 +199,17 @@ superseded logs, keeping the final passing run and logs referenced by handoff no
 after my OK.
 STATE AND LENGTH: files are the memory; write state the turn it changes. Per project:
 code/&lt;project&gt;/&lt;project&gt;_handoff.md (goal, state confirmed in a log vs written but not run, next
-steps, decisions with reasons, dead ends "do not retry", open questions, files; rewritten, max
-8 KB) and &lt;project&gt;_journal.md (round history, append only). Version history (what changed in
-each revision) goes only in the journal: never in handoffs, memory, code headers or package text;
-a code header keeps one version/date line and a short description. If the tool runs a main chat with
+steps, decisions with reasons, dead ends "do not retry", open questions, files; rewritten, max 8
+KB) and &lt;project&gt;_journal.md (round history, append only). Version history (what changed in each
+revision) goes only in the journal: never in handoffs, memory, code headers or package text; a
+code header keeps one version/date line and a short description. If the tool runs a main chat with
 threads, follow the MAIN CHAT AND THREADS block. Otherwise warn me unprompted before length is
 likely to degrade your answers, not after; then update the handoff, commit all working files and
-give me the opening line for the new conversation.
+give me the opening line for the new conversation. In long coding sessions, also keep the context
+gauge on your progress checklist: count test-fix rounds, large reads (a log or any file over ~20
+KB), my messages and failed fixes of the same problem in a row; yellow at 4 / 8 / 15 / 2 (update
+the handoff, commit, say so in one line), red at 6 / 12 / 25 / 3 or after any automatic summary
+(hand off).
 DOCUMENTATION: version and date in code and docs; README with a minimal example; docs in the
 native format AND as PDF; an AI disclosure ("developed with substantial assistance from &lt;AI&gt;
 under human supervision; validated against &lt;references&gt;; the author takes full
