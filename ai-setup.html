@@ -268,9 +268,7 @@ global GHRUN_REPO "&lt;owner/repo&gt;" and global GHRUN_ROOT "&lt;local folder&g
 Each round: write jobs/&lt;cmd&gt;/next.do and tell me to type: ghrun &lt;cmd&gt;. ghrun pulls jobs/&lt;cmd&gt;/,
 runs next.do in a fresh batch Stata and prints one line (outcome, test result, time, log path).
 next.do: local repo : environment GHRUN_REPO; ghpull ado/&lt;cmd&gt;/, repo(`repo') match(&lt;cmd&gt;*.ado
-&lt;cmd&gt;*.sthlp test_&lt;cmd&gt;.do); adopath ++ "`c(pwd)'"; do test_&lt;cmd&gt;.do. If no batch Stata is
-possible: a local runner run_&lt;cmd&gt;.do with ghpull ..., dir("&lt;folder&gt;") reload cd, then
-do test_&lt;cmd&gt;.do (never via do() of ghpull).
+&lt;cmd&gt;*.sthlp test_&lt;cmd&gt;.do); adopath ++ "`c(pwd)'"; do test_&lt;cmd&gt;.do.
 Test file: awtest begin &lt;cmd&gt;[, topic(&lt;ntfy topic&gt;)] (notifies if the run took &gt;= 10 min); print
 c(stata_version) and c(os), never run about; which &lt;cmd&gt;; each test as awtest run &lt;id&gt; &lt;command&gt;
 (a program per test, or e.g. rcof "..." == 198); no multi-test capture blocks; no clear all or

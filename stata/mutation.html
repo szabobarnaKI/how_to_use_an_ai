@@ -185,7 +185,7 @@ log close mlog
 capture noisily ghlog using mycmd_mut.log, repo(`repo') path(logs/mycmd/)
 capture noisily ghlog using mutrun_results.tsv, repo(`repo') path(logs/mycmd/)
 capture noisily ntfy "mycmd mutation run finished", topic(your_secret_topic_name)</code></pre></div>
-<p>The test file is the ordinary one, built with <a href="ghrun.html#awtest"><code>awtest</code></a>. When <code>mutrun</code> runs it, <code>awtest</code> notices and stops at the first failing test, without uploading or notifying. Without <code>ghrun</code>, the same lines work in a <a href="testing.html#runner">runner do-file</a>.</p>
+<p>The test file is the ordinary one, built with <a href="ghrun.html#awtest"><code>awtest</code></a>. When <code>mutrun</code> runs it, <code>awtest</code> notices and stops at the first failing test, without uploading or notifying.</p>
 <p>A first run on a real command takes one to three hours on my laptop, so I start it in the evening and let <a href="notify.html"><code>ntfy</code></a> tell me when it is done. Then the AI reads the results and sorts every survivor into one of four groups:</p>
 <div class="tablewrap">
 <table>

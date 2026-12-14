@@ -129,7 +129,7 @@ PAGES = [
     (S + 'ghlog.html', 'ghlog – Stata in practice', 'ghlog: upload a log or any file from Stata to a GitHub repository.', 'stata/ghlog.html', 'stata'),
     (S + 'ghpull.html', 'ghpull – Stata in practice', 'ghpull: fetch updated files from a GitHub repository into Stata and reload them.', 'stata/ghpull.html', 'stata'),
     (S + 'ghrun.html', 'ghrun and awtest – Stata in practice', 'ghrun runs a job from GitHub in a fresh batch Stata; awtest gives test do-files one structure and a summary block.', 'stata/ghrun.html', 'stata'),
-    (S + 'testing.html', 'The test file and how it is started – Stata in practice', 'An AI-maintained test do-file built with awtest, started by ghrun or a local runner do-file.', 'stata/testing.html', 'stata'),
+    (S + 'testing.html', 'The test file and how it is started – Stata in practice', 'An AI-maintained test do-file built with awtest, started by ghrun.', 'stata/testing.html', 'stata'),
     (S + 'notify.html', 'ntfy and alarm – Stata in practice', 'ntfy and alarm: notifications from Stata when a run finishes.', 'stata/notify.html', 'stata'),
     (S + 'workflow.html', 'A debugging round and long projects – Stata in practice', 'One debugging round with the AI, the rules that keep it safe, and handoff notes for long projects.', 'stata/workflow.html', 'stata'),
     (S + 'validation.html', 'Certification and validation – Stata in practice', 'Certification scripts, known answers, identities and external validation of Stata commands.', 'stata/validation.html', 'stata'),

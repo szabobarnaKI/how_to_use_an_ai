@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The test file and how it is started – Stata in practice</title>
-<meta name="description" content="An AI-maintained test do-file built with awtest, started by ghrun or a local runner do-file.">
+<meta name="description" content="An AI-maintained test do-file built with awtest, started by ghrun.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Code+Pro&display=swap" rel="stylesheet">
 <style>
@@ -126,7 +126,7 @@ footer{border-top:1px solid var(--line);margin-top:3.5rem;padding-top:1rem;font-
 <div class="layout" id="top">
 <main>
 <h1>The test file and how it is started</h1>
-<p class="lede">The test file lives in the repository and is written and updated by the AI. What starts it is fixed: the command <a href="ghrun.html"><code>ghrun</code></a>, or, without it, a small runner do-file that I write once and keep on my computer.</p>
+<p class="lede">The test file lives in the repository and is written and updated by the AI. What starts it never changes: the command <a href="ghrun.html"><code>ghrun</code></a>.</p>
 
 <h2 id="wrapper">The test file: written and updated by the AI</h2>
 <p>Every test file follows the same pattern, built with <a href="ghrun.html#awtest"><code>awtest</code></a>:</p>
@@ -167,20 +167,8 @@ awtest end</code></pre></div>
   <li><strong>Graphs are exported as PNG and uploaded</strong> with <a href="ghlog.html"><code>ghlog</code></a>; layout problems never show in a text log.</li>
 </ul>
 
-<h2 id="job">Starting it with ghrun</h2>
-<p>With <a href="ghrun.html"><code>ghrun</code></a>, the AI also writes the job file <code>jobs/mycmd/next.do</code>, which fetches the files and runs the test file in a fresh batch Stata. I type <code>ghrun mycmd</code> and read the one-line result. This is how I work now.</p>
-
-<h2 id="runner">Without ghrun: a runner on my computer</h2>
-<p>If you can't start a second Stata session (for example, if your licence allows only one), keep one tiny do-file per command locally and rerun it after each round:</p>
-<div class="codewrap"><pre><code>* run_mycmd.do -- fixed local runner. Re-run after each debugging round.
-local cmd  "mycmd"                                   // command / repo folder
-local dev  "C:/work/ado development/`cmd'"           // local working folder
-local test "test_`cmd'.do"                           // test file in ado/`cmd'/
-
-ghpull ado/`cmd'/, repo(yourname/ai_communication) dir("`dev'") ///
-    match(`cmd'*.ado `cmd'*.sthlp `test') reload cd
-do "`test'"</code></pre></div>
-<p>A template comes with the <code>aiworkflow</code> package: <code>net get aiworkflow, from("https://raw.githubusercontent.com/szabobarnaKI/aiworkflow/main/")</code> copies <code>run_template.do</code> to your working directory. The runner works in your own session, so <a href="ghpull.html"><code>ghpull</code></a>'s <code>reload</code> option has to make sure Stata uses the new files rather than copies still in memory. I run the test file from the runner rather than with <code>ghpull</code>'s <code>do()</code> option, so that the test file runs at the top level and not inside a program.</p>
+<h2 id="runner">Starting it with ghrun</h2>
+<p>With <a href="ghrun.html"><code>ghrun</code></a>, the AI also writes the job file <code>jobs/mycmd/next.do</code>, which fetches the files and runs the test file in a fresh batch Stata. I type <code>ghrun mycmd</code> and read the one-line result.</p>
 
 <p class="back"><a href="../stata.html">← Stata in practice</a></p>
 

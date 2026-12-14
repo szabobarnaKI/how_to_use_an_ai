@@ -131,11 +131,11 @@ footer{border-top:1px solid var(--line);margin-top:3.5rem;padding-top:1rem;font-
 <div class="callout"><span class="label">Installing</span>
 <p>Both commands are part of the <a href="https://github.com/szabobarnaKI/aiworkflow"><code>aiworkflow</code></a> package (version 1.4.0 or later), together with <code>ghpull</code>, <code>ghlog</code>, <code>ntfy</code> and <code>alarm</code>:</p>
 <div class="codewrap"><pre><code>net install aiworkflow, from("https://raw.githubusercontent.com/szabobarnaKI/aiworkflow/main/") replace</code></pre></div>
-<p><code>ghrun</code> starts a second Stata session, so your Stata licence must allow two sessions at the same time. On Windows, type <code>discard</code> (or restart Stata) before updating the package, because Windows keeps a used <code>.jar</code> file locked.</p>
+<p><code>ghrun</code> starts a second Stata session for each run. On Windows, type <code>discard</code> (or restart Stata) before updating the package, because Windows keeps a used <code>.jar</code> file locked.</p>
 </div>
 
 <h2 id="ghrun">ghrun: one command for every round</h2>
-<p>Before <code>ghrun</code>, each command had its own <a href="testing.html#runner">runner do-file</a> on my computer. Now the AI writes the job into the repository, as <code>jobs/mycmd/next.do</code>, and I always type the same thing:</p>
+<p>The AI writes the job into the repository, as <code>jobs/mycmd/next.do</code>, and I always type the same thing:</p>
 <div class="codewrap"><pre><code>ghrun mycmd</code></pre></div>
 <p>It does four things:</p>
 <ol>

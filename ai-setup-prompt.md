@@ -128,9 +128,7 @@ global GHRUN_REPO "<owner/repo>" and global GHRUN_ROOT "<local folder>".
 Each round: write jobs/<cmd>/next.do and tell me to type: ghrun <cmd>. ghrun pulls jobs/<cmd>/,
 runs next.do in a fresh batch Stata and prints one line (outcome, test result, time, log path).
 next.do: local repo : environment GHRUN_REPO; ghpull ado/<cmd>/, repo(`repo') match(<cmd>*.ado
-<cmd>*.sthlp test_<cmd>.do); adopath ++ "`c(pwd)'"; do test_<cmd>.do. If no batch Stata is
-possible: a local runner run_<cmd>.do with ghpull ..., dir("<folder>") reload cd, then
-do test_<cmd>.do (never via do() of ghpull).
+<cmd>*.sthlp test_<cmd>.do); adopath ++ "`c(pwd)'"; do test_<cmd>.do.
 Test file: awtest begin <cmd>[, topic(<ntfy topic>)] (notifies if the run took >= 10 min); print
 c(stata_version) and c(os), never run about; which <cmd>; each test as awtest run <id> <command>
 (a program per test, or e.g. rcof "..." == 198); no multi-test capture blocks; no clear all or
