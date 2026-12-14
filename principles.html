@@ -63,6 +63,10 @@ main li{margin:.25em 0}
 ul.links{padding-left:1.3rem}
 ul.links li{margin:.35em 0}
 /* callouts and quiet notes */
+details.ai{border:1px solid var(--line);border-radius:4px;padding:.6em 1.1em;margin:1.2em 0;background:var(--nav)}
+details.ai>summary{cursor:pointer;font-weight:700}
+details.ai[open]>summary{margin-bottom:.6em}
+details.ai h4{margin:1.1em 0 .4em}
 .callout{border-left:4px solid var(--accent);background:var(--accent-soft);padding:.75em 1.1em;border-radius:0 4px 4px 0;margin:1.2em 0}
 .callout.warn{border-color:var(--warn);background:var(--warn-soft)}
 .callout .label{display:block;font-weight:700;margin-bottom:.25em}
@@ -117,6 +121,7 @@ footer{border-top:1px solid var(--line);margin-top:3.5rem;padding-top:1rem;font-
   <ul>
     <li><a href="index.html">Home</a></li>
     <li><a href="principles.html" class="active">Principles</a></li>
+    <li><a href="coordinator.html">Main chat and threads</a></li>
     <li><a href="stata.html">Stata in practice</a></li>
     <li class="opt"><a href="ai-setup.html">AI setup text</a></li>
     <li><a href="feedback.html">Feedback</a></li>
@@ -246,6 +251,7 @@ footer{border-top:1px solid var(--line);margin-top:3.5rem;padding-top:1rem;font-
 </tbody>
 </table>
 </div>
+<p class="note">In Stata the runner has since become a single command, <a href="stata/ghrun.html"><code>ghrun</code></a>, which also starts each run in a fresh session. The split of jobs stays the same.</p>
 <p>A few habits made my test logs much more useful:</p>
 <ul>
   <li>Start the log by printing <strong>which version of the code is actually loaded</strong>. Many "but I fixed that!" moments were simply an old copy still in memory.</li>
@@ -272,13 +278,13 @@ footer{border-top:1px solid var(--line);margin-top:3.5rem;padding-top:1rem;font-
 <h3 id="p6">6. Keep a knowledge base so the AI doesn't repeat mistakes</h3>
 <p>This one surprised me most. Every language has quirks: undocumented behaviour, version differences, things your IT department blocks. By default an AI doesn't remember earlier conversations, so it rediscovers the same quirks again and again, at your expense. My solution is a small <strong>knowledge base</strong>: a few text files where every lesson goes in as one line, in a fixed format:</p>
 <div class="codewrap"><pre><code>behaviour -&gt; what to do (project where it was learned; confirmed in log | believed)</code></pre></div>
-<p>There is an <strong>index file</strong> that lists the topic files (syntax, graphics, testing, IT restrictions, …), and separate notes per project with the details behind each lesson. The tag at the end matters: an AI states guesses as confidently as facts, so only lessons that were actually seen in a log count as <em>confirmed</em>.</p>
+<p>There is an <strong>index file</strong> that lists the topic files (syntax, graphics, testing, IT restrictions, …) and says which to read for which task. Details that matter only to one project stay in that project's handoff notes. The tag at the end matters: an AI states guesses as confidently as facts, so only lessons that were actually seen in a log count as <em>confirmed</em>.</p>
 <p>Two habits keep it alive:</p>
 <ul>
   <li><strong>It is read automatically.</strong> A standing instruction in the AI's persistent settings (called memory, custom instructions or project instructions, depending on the product) says: <em>before writing or editing code, read the knowledge-base index and the relevant sections, and apply them.</em> I don't have to remind it.</li>
   <li><strong>It is updated at the end of every project.</strong> When a piece of code is finished, the AI reminds me to do a <em>learn-from-mistakes review</em>: go through the conversation and logs, and add every general lesson to the right section. Then we delete superseded logs, keeping the final passing run.</li>
 </ul>
-<p>Where you keep it depends on your AI. Its built-in memory works, and so does a folder in your repository. The repository version works with any assistant that can read GitHub, and it moves with you if you change products. Personally, I recommend using a GitHub repository. At the start, the AI's built-in memory is sufficient, but as you work with the AI, you are going to fill it very fast.</p>
+<p>Where you keep it depends on your AI. Its built-in memory works, and so does a folder in your repository. The repository version works with any assistant that can read GitHub, and it moves with you if you change products. Personally, I recommend using a GitHub repository. At the start, the AI's built-in memory is sufficient, but as you work with the AI, you are going to fill it very fast. Keep <strong>one master copy</strong> and have the AI write new lessons straight into it at the end of each task; lessons parked in a second place to be "merged later" tend to stay there. My Stata version is described on <a href="stata/knowledge-base.html">The knowledge base</a>.</p>
 
 <h3 id="p7">7. Get warned before the conversation gets too long</h3>
 <p>Remember the hidden cost of long chats? I don't rely on noticing it myself. A standing instruction asks the AI to <strong>warn me on its own</strong> whenever a task would be better continued in a new conversation, <em>before</em> answer quality is likely to suffer, not after. The warning comes with a plan for what to save, so the new conversation doesn't start from zero:</p>
@@ -292,6 +298,7 @@ repository (or your persistent memory) over summaries that exist only in the cha
   <span class="label">Why bother?</span>
   <p>Without such an instruction, most assistants just keep answering until they hit a hard limit, and some quietly drop older parts of the conversation. The warning turns that hidden risk into a planned, two-minute step.</p>
 </div>
+<p>Newer AI tools can run a project as a main chat that is restarted automatically and hands jobs to sub-conversations. There the warning becomes a countable rule rather than a judgement call; see <a href="coordinator.html">A main chat with threads</a>.</p>
 
 <h3 id="p8">8. Document honestly, and make the documentation easy to find</h3>
 <p>When I publish code, I want others to know what it does, how it was made, and whether it is what they are looking for, before they install anything.</p>
@@ -345,7 +352,7 @@ repository (or your persistent memory) over summaries that exist only in the cha
 <footer>
   <p>Written by Barna Szabó-Söderberg. <a href="feedback.html?from=principles.html">Send feedback</a><br>
   This website was created with the help of Claude AI (Opus 5.5, Anthropic).</p>
-  <p>The Stata commands mentioned (ghpull, ghlog, ntfy, alarm, help2pdf) were developed with substantial assistance from AI under human supervision.</p>
+  <p>The Stata commands mentioned (ghpull, ghlog, ghrun, awtest, ntfy, alarm, help2pdf, stmutate) were developed with substantial assistance from AI under human supervision.</p>
 </footer>
 </main>
 <aside class="toc-right" aria-label="On this page"><p>On this page</p><ul id="otp"></ul></aside>

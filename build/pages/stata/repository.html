@@ -7,9 +7,10 @@
   <li>Click <strong>New repository</strong>, give it a name (e.g. <code>ai_communication</code>), choose <strong>Private</strong>, and tick <em>Add a README</em>.</li>
   <li>Create the folders by adding a small file to each (GitHub shows folders only once they contain something):
 <div class="codewrap"><pre><code>ai_communication/
-├── ado/&lt;cmd&gt;/      ado, sthlp, test do-file, handoff note for each command
+├── ado/&lt;cmd&gt;/      ado, sthlp, test do-file, handoff note and journal for each command
+├── jobs/&lt;cmd&gt;/     next.do: the job ghrun runs next
 ├── logs/&lt;cmd&gt;/     uploaded test logs and PNGs
-└── knowledge/      findings per command (stata_findings_&lt;cmd&gt;.md)</code></pre></div></li>
+└── knowledge/      the knowledge base: README.md (index), kb_rules.md, kb_*.md topic files</code></pre></div></li>
   <li>Connect your AI to the repository, if it offers a GitHub connector, and allow access to this repository only.</li>
 </ol>
 
@@ -25,7 +26,7 @@
 <p>If uploads fail with a connection error, the network may block <code>api.github.com</code>. Ask IT to allow outbound HTTPS to that address. In my experience it helps to explain that it is for version control of analysis code.</p>
 
 <h2 id="next">Next step</h2>
-<p>Install the <a href="https://github.com/szabobarnaKI/aiworkflow"><code>aiworkflow</code></a> package. It contains the two transport commands, <a href="ghlog.html"><code>ghlog</code></a> and <a href="ghpull.html"><code>ghpull</code></a> (both read the token from the file above), and the notification commands <a href="notify.html"><code>ntfy</code> and <code>alarm</code></a>:</p>
+<p>Install the <a href="https://github.com/szabobarnaKI/aiworkflow"><code>aiworkflow</code></a> package. It contains the two transport commands, <a href="ghlog.html"><code>ghlog</code></a> and <a href="ghpull.html"><code>ghpull</code></a> (both read the token from the file above), <a href="ghrun.html"><code>ghrun</code> and <code>awtest</code></a> for running jobs and tests, and the notification commands <a href="notify.html"><code>ntfy</code> and <code>alarm</code></a>:</p>
 <div class="codewrap"><pre><code>net install aiworkflow, from("https://raw.githubusercontent.com/szabobarnaKI/aiworkflow/main/") replace</code></pre></div>
 
 <p class="back"><a href="../stata.html">← Stata in practice</a></p>

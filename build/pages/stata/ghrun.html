@@ -1,0 +1,73 @@
+<h1>ghrun and awtest</h1>
+<p class="lede">Two commands that turn a debugging round into a single line typed in Stata: <code>ghrun</code> fetches the job the AI prepared and runs it in a separate, fresh Stata, and <code>awtest</code> gives every test file the same structure and the same summary at the end of its log.</p>
+
+<div class="callout"><span class="label">Installing</span>
+<p>Both commands are part of the <a href="https://github.com/szabobarnaKI/aiworkflow"><code>aiworkflow</code></a> package (version 1.4.0 or later), together with <code>ghpull</code>, <code>ghlog</code>, <code>ntfy</code> and <code>alarm</code>:</p>
+<div class="codewrap"><pre><code>net install aiworkflow, from("https://raw.githubusercontent.com/szabobarnaKI/aiworkflow/main/") replace</code></pre></div>
+<p><code>ghrun</code> starts a second Stata session for each run. On Windows, type <code>discard</code> (or restart Stata) before updating the package, because Windows keeps a used <code>.jar</code> file locked.</p>
+</div>
+
+<h2 id="ghrun">ghrun: one command for every round</h2>
+<p>The AI writes the job into the repository, as <code>jobs/mycmd/next.do</code>, and I always type the same thing:</p>
+<div class="codewrap"><pre><code>ghrun mycmd</code></pre></div>
+<p>It does four things:</p>
+<ol>
+  <li>It fetches the folder <code>jobs/mycmd/</code> from the repository (with <a href="ghpull.html"><code>ghpull</code></a>).</li>
+  <li>It starts a separate Stata in batch mode in that folder, which runs <code>next.do</code>. The job starts from a fresh session, so nothing from my own session can leak into it: no old program still in memory, no leftover data or globals. No <code>discard</code> and no reloading are needed.</li>
+  <li>It waits until the job is finished. <strong>Break</strong> stops it, and so does <code>timeout()</code>.</li>
+  <li>It prints one line with the outcome, the test result, the run time and the uploaded log:</li>
+</ol>
+<div class="codewrap"><pre><code>ghrun mycmd: ok | 20/20 passed | 3 min 12 s | logs/mycmd/mycmd_test_20261211_190312_ok.log
+ghrun mycmd: rc 9 | 18/20 passed, failed: 3 7 | 41 s | logs/mycmd/mycmd_test_20261211_191020_rc9.log</code></pre></div>
+<p>If the job did not upload a log itself, <code>ghrun</code> uploads the batch log, so the output can always be read from the repository. <code>ghrun</code> waits in the foreground until the job ends, so my own Stata session is busy meanwhile; the point is a clean session for every run, not running in the background.</p>
+
+<h3 id="setup">Setup</h3>
+<p>Two lines in <code>profile.do</code> make <code>ghrun mycmd</code> all I ever type:</p>
+<div class="codewrap"><pre><code>global GHRUN_REPO "yourname/ai_communication"
+global GHRUN_ROOT "C:/work"</code></pre></div>
+<p>Each job then runs in <code>C:/work/mycmd</code>. The token is the same one <code>ghpull</code> and <code>ghlog</code> use (see <a href="repository.html#token">Repository and token</a>).</p>
+
+<h3 id="job">A job file</h3>
+<p>The AI writes <code>jobs/mycmd/next.do</code> for each round. A typical one fetches the files under test and runs the test file:</p>
+<div class="codewrap"><pre><code>* jobs/mycmd/next.do -- written by the AI for this round
+local repo : environment GHRUN_REPO
+ghpull ado/mycmd/, repo(`repo') match(mycmd*.ado mycmd*.sthlp test_mycmd.do)
+adopath ++ "`c(pwd)'"
+do test_mycmd.do</code></pre></div>
+<p>A job doesn't have to be a test: anything the AI would otherwise ask me to paste into Stata can be a job.</p>
+
+<p><code>ghrun</code> runs only when I type it; nothing on my computer watches the repository for new jobs. Options such as <code>timeout()</code> are in <code>help ghrun</code>.</p>
+
+<h2 id="awtest">awtest: a test harness instead of copied helper code</h2>
+<p>Every test file used to carry the same twenty lines of helper code: open a log, run each test so that a failure doesn't stop the rest, collect the failures, upload the log, notify me. <code>awtest</code> replaces them with three subcommands:</p>
+<div class="codewrap"><pre><code>* test_mycmd.do
+program define t1
+    sysuse auto, clear
+    mycmd price weight
+    assert r(N) == 74
+end
+
+awtest begin mycmd, topic(your_secret_topic_name)
+which mycmd
+awtest run 1 t1
+awtest run 2 rcof "mycmd price, badoption" == 198
+awtest end</code></pre></div>
+<ul>
+  <li><code>awtest begin</code> opens the log and resets the results.</li>
+  <li><code>awtest run</code> <em>id</em> <em>command</em> runs one test with <code>capture noisily</code> and keeps one line for it: passed or failed with the return code, and the seconds it took. A failing test doesn't stop the file.</li>
+  <li><code>awtest end</code> writes the summary, closes the log, uploads it with <a href="ghlog.html"><code>ghlog</code></a> (the file name ends in <code>_ok</code> or <code>_rc9</code>), sends a phone notification if the run took ten minutes or more and <code>topic()</code> was given, and exits with an error if any test failed.</li>
+</ul>
+<p>The summary block is the part of the log the AI reads first:</p>
+<div class="codewrap"><pre><code>&lt;&lt;&lt;SUMMARY mycmd
+Stata 19 Windows 11 Dec 2026 19:03:12; awtest 1.0.0;  3.2 min
+test 1: passed 2s
+test 2: FAILED rc=9 5s n=43
+failed: 2
+adopath restored: yes
+SUMMARY&gt;&gt;&gt;</code></pre></div>
+<p>Under <a href="mutation.html"><code>mutrun</code></a>, <code>awtest</code> stops at the first failing test and neither uploads nor notifies, because there each mutant only needs to know whether some test failed.</p>
+
+<h2 id="together">How they fit together</h2>
+<p><code>awtest end</code> leaves the test result and the log name behind, and <code>ghrun</code> prints them in its one line. So after a round I see in Stata whether all tests passed, and the AI finds the log in <code>logs/mycmd/</code> with a name that already says <code>_ok</code> or <code>_rc9</code>. The <a href="workflow.html">debugging round</a> page shows the whole loop.</p>
+
+<p class="back"><a href="../stata.html">← Stata in practice</a></p>
