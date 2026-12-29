@@ -1,0 +1,32 @@
+  Average EM iterations per bootstrap replicate =   51.9 (maxiter = 300)
+
+Cox regression with Breslow method for ties, EM estimation
+Gamma shared frailty                                Number of obs     =  1,583
+Group variable: ID                                  Number of groups  =    961
+                                                    Obs per group:   
+No. of subjects =     961                                         min =      1
+No. of failures =     622                                         avg =    1.6
+Time at risk    = 993,847                                         max =     27
+                                                    Wald chi2(3)      =  20.81
+Log likelihood = -3769.8701                         Prob > chi2       = 0.0001
+
+------------------------------------------------------------------------------
+             |   Observed   Bootstrap                         Normal-based
+          _t | haz. ratio   std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         age |   1.030822   .0080163     3.90   0.000     1.015229    1.046654
+             |
+         sex |
+       Male  |   1.313216   .2163679     1.65   0.098     .9508034    1.813768
+             |
+    diabetes |
+        Yes  |   1.076809   .3031373     0.26   0.793     .6201736    1.869667
+-------------+----------------------------------------------------------------
+       theta |   3.689069   .4528916
+------------------------------------------------------------------------------
+LR test of theta=0: chibar2(01) = 637.82               Prob >= chibar2 = 0.000
+
+Note: Bootstrap over the shared() groups, 200 of 200 replications used (cold start).
+Note: Standard error of theta from the bootstrap.
+
+Processes used: 8

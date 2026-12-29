@@ -1,0 +1,27 @@
+         Failure _d: event
+   Analysis time _t: tstop
+  Enter on or after: time tstart
+             Weight: [pweight=weight_c]
+(sum of wgt is 13,552.4412783742)
+
+Cox regression with Breslow method for ties
+
+No. of subjects =      13,552                           Number of obs = 14,829
+No. of failures =         192
+Time at risk    = 1,091,129.1
+                                                        Wald chi2(3)  =  93.53
+Log pseudolikelihood = -1215.022                        Prob > chi2   = 0.0000
+
+                                   (Std. err. adjusted for 961 clusters in ID)
+------------------------------------------------------------------------------
+             |               Robust
+          _t | Haz. ratio   std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         age |   1.091621   .0100862     9.49   0.000      1.07203    1.111569
+             |
+         sex |
+       Male  |   1.410628   .2182947     2.22   0.026     1.041571    1.910451
+             |
+    diabetes |
+        Yes  |   .8614281   .2031469    -0.63   0.527      .542605    1.367585
+------------------------------------------------------------------------------

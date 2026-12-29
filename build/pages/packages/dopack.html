@@ -1,0 +1,77 @@
+<h1>dopack</h1>
+<p class="lede">Reads a do-file without running it, and collects every do-file and user-written command that it needs in one folder.</p>
+@@PKBOX@@
+
+<h2 id="why">Why this command</h2>
+<p>Journals increasingly ask for the analysis code, and colleagues need to be able to run it. A do-file from a real project is rarely enough: it calls other do-files, and commands that were installed years ago. The recipient finds out about the missing pieces one error message at a time. The versions matter too, because a command that is downloaded today may differ from the one that produced the results.</p>
+<p><code>dopack</code> follows the code from the main do-file, copies everything that is not part of Stata itself, and writes a readme that explains how to run it. Since nothing is run, it is quick and doesn't need the data. Data files are never copied, which matters when they contain patient information.</p>
+
+<h2 id="syntax">Syntax</h2>
+[[code]]
+dopack using filename, to(folder) [options]
+dopack using filename, dryrun [options]
+[[/code]]
+<table class="opts">
+  <thead><tr><th>Option</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>to(folder)</code></td><td>new or empty folder for the package</td></tr>
+    <tr><td><code>dryrun</code></td><td>only show what would be collected</td></tr>
+    <tr><td><code>replace</code></td><td>empty the folder first</td></tr>
+    <tr><td><code>purpose(text)</code>, <code>title(text)</code></td><td>texts for the readme</td></tr>
+    <tr><td><code>startdir(folder)</code></td><td>working directory when the main do-file starts</td></tr>
+  </tbody>
+</table>
+
+<h2 id="examples">Examples</h2>
+<h3 id="ex1">Example 1: See what a project depends on</h3>
+<p>The small project in this example has a <code>master.do</code> that runs <code>analysis.do</code>, which uses <a href="stdotplot.html"><code>stdotplot</code></a>.</p>
+[[run]]
+wxstudy
+[[/run]]
+[[code]]
+dopack using "C:/projects/study/master.do", dryrun
+[[/code]]
+[[res]]
+<p>The output lists the do-files, the user-written commands with their location, other files such as schemes or Python scripts, and every change of the working directory. Absolute paths are flagged, because they must be edited before the code runs on another computer.</p>
+
+<h3 id="ex2">Example 2: Make a package for a journal or a colleague</h3>
+[[code]]
+dopack using "C:/projects/study/master.do", to("C:/share/study_code") ///
+    purpose("Main analyses of the study.")
+[[/code]]
+[[res]]
+<p>The folder keeps the structure of the do-files, so relative paths still work. The commands are in the subfolder <code>ado</code>. The recipient types:</p>
+[[code norun]]
+adopath ++ "C:/share/study_code/ado"
+cd "C:/share/study_code"
+do "master.do"
+[[/code]]
+
+<h3 id="ex3">Example 3: A do-file that starts somewhere else</h3>
+<p>If the main do-file expects to be run from another folder, say which one.</p>
+[[run]]
+wxstudy
+cd "$WX/study"
+[[/run]]
+[[code]]
+dopack using master.do, to(../package) replace startdir(C:/projects/study)
+[[/code]]
+
+<h3 id="ex4">Example 4: Package a single command</h3>
+<p>The source can also be an ado-file. It is then collected with everything it calls and its help files.</p>
+[[run]]
+wxstudy
+[[/run]]
+[[code]]
+dopack using mycmd.ado, to("C:/share/mycmd")
+display "`r(adofiles)'"
+display "`r(notfound)'"
+[[/code]]
+
+<h2 id="know">Good to know</h2>
+<ul>
+  <li>Paths that depend on the data, or on results of the analysis, can't be resolved without running the code. They are reported as warnings; add those files by hand.</li>
+  <li>Check the licence of commands written by others before you publish them with your code.</li>
+  <li>Read through the package before you share it. Comments in do-files may contain things that should not be public.</li>
+</ul>
+<p class="back"><a href="../packages.html">← Stata packages</a></p>

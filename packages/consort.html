@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>consort – Stata packages</title>
+<meta name="description" content="CONSORT diagrams and other flowcharts as Stata graphs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Code+Pro&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffffff; --nav:#f8f9fa; --text:#343a40; --muted:#6c757d; --line:#dee2e6;
+  --accent:#2780e3; --accent-soft:#eef5fd; --warn:#b35c00; --warn-soft:#fff6ec;
+  --code-bg:#f6f8fa; --code-text:#24292f; --nav-h:56px; --sub-h:44px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#1b1e22; --nav:#212529; --text:#e3e5e8; --muted:#a1a9b1; --line:#343a40;
+    --accent:#6eb0f5; --accent-soft:#1d2a38; --warn:#f0b46a; --warn-soft:#2c2417;
+    --code-bg:#24282d; --code-text:#e2e4e6;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav-h) + var(--sub-h) + 16px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 "Source Sans 3","Segoe UI",Roboto,Arial,sans-serif}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+code,pre{font-family:"Source Code Pro",Consolas,Menlo,monospace;font-size:.86em}
+code{color:#9a1b4b}
+@media (prefers-color-scheme: dark){code{color:#ff9db5}}
+pre{background:var(--code-bg);color:var(--code-text);padding:.9em 1.1em;border-radius:4px;overflow-x:auto;line-height:1.5;margin:0}
+pre code{font-size:1em;color:inherit}
+.codewrap{position:relative;margin:.8em 0 1.2em}
+.btn{position:absolute;top:.4em;right:.4em;font:600 .72rem "Source Sans 3",Arial,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:4px;padding:.15em .55em;cursor:pointer;opacity:0;transition:opacity .15s}
+.codewrap:hover .btn,.btn:focus{opacity:.85}
+@media (hover:none){.btn{opacity:.85}.codewrap pre{padding-top:2em}}
+.btn:hover{opacity:1;color:var(--accent);border-color:var(--accent)}
+/* top bar */
+.topnav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);background:var(--nav);border-bottom:1px solid var(--line);z-index:10;display:flex;align-items:center;gap:2rem;padding:0 1.6rem}
+.brand{font-weight:600;font-size:1.15rem;color:var(--text);white-space:nowrap}
+.brand:hover{text-decoration:none;color:var(--accent)}
+.topnav ul{list-style:none;display:flex;gap:1.4rem;margin:0;padding:0}
+.topnav ul a{color:var(--muted);font-size:.95rem}
+.topnav ul a:hover,.topnav ul a.active{color:var(--text);text-decoration:none}
+.topnav ul a.active{font-weight:600}
+/* second bar: the pages of a section */
+.subnav{position:fixed;top:var(--nav-h);left:0;right:0;height:var(--sub-h);background:var(--bg);border-bottom:1px solid var(--line);z-index:9;overflow-x:auto;scrollbar-width:none}
+.subnav::-webkit-scrollbar{display:none}
+.subnav ul{list-style:none;display:flex;gap:.3rem;margin:0;padding:0 1.1rem;height:100%;align-items:center}
+.subnav a{display:block;white-space:nowrap;color:var(--muted);font-size:.9rem;padding:.3rem .55rem;border-radius:4px}
+.subnav a:hover{color:var(--accent);text-decoration:none}
+.subnav a.active{color:var(--accent);background:var(--accent-soft);font-weight:600}
+.layout.has-sub{padding-top:calc(var(--nav-h) + var(--sub-h))}
+/* page + "On this page" */
+.layout{display:grid;grid-template-columns:minmax(0,800px) 220px;justify-content:center;gap:3rem;padding:var(--nav-h) 1.5rem 0}
+main{padding:2rem 0 4rem;min-width:0}
+.toc-right{position:sticky;top:var(--nav-h);align-self:start;max-height:calc(100vh - var(--nav-h));overflow:auto;padding:2.2rem 0 1rem;font-size:.85rem}
+.has-sub .toc-right{top:calc(var(--nav-h) + var(--sub-h));max-height:calc(100vh - var(--nav-h) - var(--sub-h))}
+.toc-right p{font-weight:600;margin:0 0 .5rem}
+.toc-right ul{list-style:none;margin:0;padding:0;border-left:1px solid var(--line)}
+.toc-right a{display:block;color:var(--muted);padding:.15rem .8rem;margin-left:-1px;border-left:2px solid transparent;line-height:1.35}
+.toc-right a.sub{padding-left:1.6rem}
+.toc-right a:hover{color:var(--accent);text-decoration:none}
+.toc-right a.active{color:var(--accent);border-left-color:var(--accent)}
+.toc-right.empty{visibility:hidden}
+h1{font-size:2.1rem;line-height:1.2;margin:.4rem 0 .6rem;font-weight:600}
+.lede{font-size:1.08rem;color:var(--muted);margin:0 0 2rem}
+h2{font-size:1.6rem;margin:2.4rem 0 .7rem;font-weight:600;padding-bottom:.25rem;border-bottom:1px solid var(--line)}
+h3{font-size:1.25rem;margin:1.8rem 0 .5rem;font-weight:600}
+h4{font-size:1.05rem;margin:1.4rem 0 .4rem;font-weight:600}
+main ul,main ol{padding-left:1.5rem}
+main li{margin:.25em 0}
+ul.links{padding-left:1.3rem}
+ul.links li{margin:.35em 0}
+/* package pages: Stata output, figures, option tables */
+pre.out{background:none;border:1px solid var(--line);font-size:.76em;line-height:1.35;margin:-.4em 0 1.3em}
+main figure img{display:block;max-width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:4px}
+.pending{border:1px dashed var(--line);border-radius:4px;padding:.7em 1em;font-size:.9em;opacity:.8}
+blockquote.origin{white-space:pre-wrap;border-left:4px solid var(--accent);margin:1em 0;padding:.4em 1.1em}
+main figure img.narrow{max-width:260px}
+table.opts td:first-child{width:36%}
+table.opts code{overflow-wrap:anywhere}
+.doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.2rem;margin:1.8rem 0}
+.doors a{display:block;border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:4px;padding:1rem 1.2rem 1.1rem;color:var(--text)}
+.doors a:hover{text-decoration:none;border-color:var(--accent)}
+.doors strong{display:block;font-size:1.25rem;font-weight:600;color:var(--accent);margin-bottom:.3rem}
+/* callouts and quiet notes */
+details.ai{border:1px solid var(--line);border-radius:4px;padding:.6em 1.1em;margin:1.2em 0;background:var(--nav)}
+details.ai>summary{cursor:pointer;font-weight:700}
+details.ai[open]>summary{margin-bottom:.6em}
+details.ai h4{margin:1.1em 0 .4em}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);padding:.75em 1.1em;border-radius:0 4px 4px 0;margin:1.2em 0}
+.callout.warn{border-color:var(--warn);background:var(--warn-soft)}
+.callout .label{display:block;font-weight:700;margin-bottom:.25em}
+.callout.warn .label{color:var(--warn)}
+.callout p:last-child,.callout ul:last-child,.callout .codewrap:last-child{margin-bottom:0}
+.callout p:first-of-type{margin-top:0}
+.callout pre{background:var(--bg)}
+.note{color:var(--muted);font-style:italic}
+table{border-collapse:collapse;width:100%;font-size:.92rem;margin:1em 0 1.4em;line-height:1.45}
+th,td{border-bottom:1px solid var(--line);padding:.5em .6em;text-align:left;vertical-align:top}
+th{font-weight:600;border-bottom-width:2px}
+.tablewrap{overflow-x:auto}
+figure{margin:1.6em 0}
+figcaption{font-size:.88rem;color:var(--muted);margin-top:.4em}
+svg text{font-family:"Source Sans 3","Segoe UI",Arial,sans-serif}
+dl.gloss dt{font-weight:700;margin-top:.8em}
+dl.gloss dd{margin:.1em 0 0 0}
+.back{margin-top:2.5rem}
+footer{border-top:1px solid var(--line);margin-top:3.5rem;padding-top:1rem;font-size:.86rem;color:var(--muted)}
+@media (max-width:1100px){.layout{grid-template-columns:minmax(0,800px)}.toc-right{display:none}}
+@media (max-width:760px){
+  .topnav{gap:1rem;padding:0 1rem;overflow-x:auto}.topnav ul{gap:1rem}.topnav ul a{font-size:.88rem}
+  .layout{padding:var(--nav-h) 1.1rem 0} .subnav ul{padding:0 .6rem} main{padding-top:1.4rem} h1{font-size:1.7rem}
+}
+.topnav ul a{white-space:nowrap}
+@media (max-width:600px){
+  :root{--nav-h:80px}
+  .topnav{flex-direction:column;align-items:flex-start;justify-content:center;gap:.25rem}
+  .brand{font-size:1.05rem}
+}
+@media print{.topnav,.subnav,.toc-right,.btn{display:none}.layout{display:block;padding:0}main{padding:0}}
+/* feedback form */
+.fbform{display:grid;gap:.35rem;max-width:560px;margin:1rem 0 1.5rem}
+.fbform label{font-weight:600;margin-top:.6rem}
+.fbform input[type=text],.fbform input[type=email],.fbform textarea{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:.45em .6em;width:100%}
+.fbform textarea{resize:vertical;min-height:9em}
+.fbform input:focus,.fbform textarea:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+.fbform .hp{display:none}
+.fbform .send{justify-self:start;margin-top:.9rem;font:600 .95rem "Source Sans 3",Arial,sans-serif;background:var(--accent);color:#fff;border:0;border-radius:4px;padding:.5em 1.4em;cursor:pointer}
+.fbform .send:hover{filter:brightness(1.08)}
+.fbform .send:disabled{opacity:.55;cursor:default}
+@media (prefers-color-scheme: dark){.fbform .send{color:#10161d}}
+.fbresult{margin:.4rem 0 0;min-height:1.6em}
+.fbresult.ok{color:#2b8a3e}.fbresult.err{color:var(--warn)}
+@media print{.fbform{display:none}}
+</style>
+
+</head>
+<body>
+<nav class="topnav" aria-label="Site">
+  <a class="brand" href="../index.html">Barna Szabó-Söderberg</a>
+  <ul>
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="../ai-workflow.html">AI workflow</a></li>
+    <li><a href="../packages.html" class="active" aria-current="true">Stata packages</a></li>
+    <li><a href="../feedback.html">Feedback</a></li>
+  </ul>
+</nav>
+<nav class="subnav" aria-label="This section">
+  <ul>
+    <li><a href="../packages.html">Overview</a></li>
+    <li><a href="../packages/ghoshlin.html">ghoshlin</a></li>
+    <li><a href="../packages/stcoxem.html">stcoxem</a></li>
+    <li><a href="../packages/stpaf.html">stpaf</a></li>
+    <li><a href="../packages/ipwadh.html">ipwadh</a></li>
+    <li><a href="../packages/stcoxni.html">stcoxni</a></li>
+    <li><a href="../packages/power_lwyy.html">power_lwyy</a></li>
+    <li><a href="../packages/assumptiontest.html">assumptiontest</a></li>
+    <li><a href="../packages/stdotplot.html">stdotplot</a></li>
+    <li><a href="../packages/consort.html" class="active" aria-current="true">consort</a></li>
+    <li><a href="../packages/docx.html">docx</a></li>
+    <li><a href="../packages/dopack.html">dopack</a></li>
+  </ul>
+</nav>
+<div class="layout has-sub" id="top">
+<main>
+<h1>consort</h1>
+<p class="lede">Draws CONSORT diagrams and other vertical flowcharts as Stata graphs, one box at a time.</p>
+<div class="callout"><span class="label">Installing</span>
+<div class="codewrap"><pre><code>net install consort, from("https://raw.githubusercontent.com/szabobarnaKI/consort/main/") replace
+help consort</code></pre></div>
+<p>Requires Stata 16 or later. <a href="https://github.com/szabobarnaKI/consort">Repository on GitHub</a> · <a href="https://github.com/szabobarnaKI/consort/blob/main/consort.pdf">Help file (PDF)</a></p>
+</div>
+
+<h2 id="why">Why this command</h2>
+<p>A report of a randomized trial needs a diagram of how many patients were screened, randomized, excluded and analysed. Observational studies need a similar chart for the selection of the cohort. These figures are often drawn by hand in a presentation program, and the numbers are typed in. When the data are updated, some numbers are easily missed.</p>
+<p>With <code>consort</code> the diagram is part of the do-file. The numbers can come directly from the data, the boxes are placed automatically, and the result is an ordinary Stata graph that can be exported in any format.</p>
+
+<h2 id="syntax">Syntax</h2>
+<div class="codewrap"><pre><code>consort init [, init_options]
+consort add, title(string) text(string) [parent_node(#) local(name) add_options]
+consort draw [, draw_options]</code></pre></div>
+<table class="opts">
+  <thead><tr><th>Option</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>title()</code>, <code>text()</code></td><td>content of the box; at least one is needed</td></tr>
+    <tr><td><code>local(name)</code></td><td>saves the number of the new box in a local macro</td></tr>
+    <tr><td><code>parent_node(#)</code></td><td>the box above, from which the arrow comes</td></tr>
+    <tr><td><code>offnode</code>, <code>right</code></td><td>a side box, usually for excluded patients; placed on the left, or on the right</td></tr>
+    <tr><td><code>align()</code>, <code>bgcolor()</code>, <code>bcolor()</code></td><td>alignment and colours</td></tr>
+    <tr><td><code>arrow()</code></td><td>with <code>draw</code>: an extra arrow between any two points</td></tr>
+    <tr><td><code>cornerradius(#)</code></td><td>with <code>draw</code>: rounded corners</td></tr>
+  </tbody>
+</table>
+
+<h2 id="examples">Examples</h2>
+<h3 id="ex1">Example 1: A two-arm trial</h3>
+<p>Start the diagram, add the boxes from top to bottom, and draw. Each box is told which box it follows.</p>
+<div class="codewrap"><pre><code>consort init
+consort add, title("{bf:Enrolment}") text("{&amp;bull} 1775 patients") local(top) align(center)
+consort add, title("{bf:Spironolactone}") text("{&amp;bull} 890 patients") ///
+    parent_node(`top') local(a) width_multiplier(1.1)
+consort add, title("{bf:Placebo}") text("{&amp;bull} 885 patients") ///
+    parent_node(`top') local(b)
+consort add, title("{bf:Analysis cohort}") text("{&amp;bull} 890 patients") parent_node(`a')
+consort add, title("{bf:Analysis cohort}") text("{&amp;bull} 885 patients") parent_node(`b')
+consort draw, name(consort, replace)
+graph export consort.png, replace</code></pre></div>
+<figure><img src="img/consort_two_arm.png" alt="CONSORT diagram: enrolment, two randomized groups and their analysis cohorts" loading="lazy">
+<figcaption>The diagram drawn by these lines.</figcaption></figure>
+<p>Titles and texts can contain the same markup as other Stata graphs. <code>{break}</code> starts a new line, also inside a format, for example <code>{bf:Randomized to{break}placebo}</code>. <code>width_multiplier(1.1)</code> makes a box 10% wider.</p>
+
+<h3 id="ex2">Example 2: Excluded patients</h3>
+<p>Side boxes are added with <code>offnode</code>, to the left or to the <code>right</code>.</p>
+<div class="codewrap"><pre><code>consort init
+consort add, title("{bf:Enrolment}") text("{&amp;bull} 1775 patients") local(top) align(center)
+consort add, title("{bf:Spironolactone}") text("{&amp;bull} 890 patients") ///
+    parent_node(`top') local(a) width_multiplier(1.1)
+consort add, title("{bf:Placebo}") text("{&amp;bull} 885 patients") ///
+    parent_node(`top') local(b)
+consort add, title("{bf:Excluded}") text("{&amp;bull} 4 patients with missing data") ///
+    parent_node(`a') offnode
+consort add, title("{bf:Excluded}") text("{&amp;bull} 6 patients with missing data") ///
+    parent_node(`b') offnode right
+consort add, title("{bf:Analysis cohort}") text("{&amp;bull} 886 patients") parent_node(`a')
+consort add, title("{bf:Analysis cohort}") text("{&amp;bull} 879 patients") parent_node(`b')
+consort draw, name(consort2, replace)</code></pre></div>
+<figure><img src="img/consort_excluded.png" alt="CONSORT diagram with side boxes for excluded patients" loading="lazy">
+<figcaption>Excluded patients on both sides.</figcaption></figure>
+<figure><img src="img/consort_rct.png" alt="CONSORT diagram: assessed for eligibility, screen failures, randomized to treatment A or B, exclusions, full analysis set, withdrawals" loading="lazy">
+<figcaption>A complete diagram for an invented trial, built with the same commands.</figcaption></figure>
+
+<h3 id="ex3">Example 3: Numbers from the data</h3>
+<p>Count the patients in the do-file, and the diagram is always up to date.</p>
+<div class="codewrap"><pre><code>clear
+set seed 20261228
+set obs 500
+gen byte arm = runiform() &lt; .5
+gen double outcome = rnormal() if runiform() &gt; .03
+
+count
+local n = r(N)
+consort init
+consort add, title("{bf:Randomized}") text("{&amp;bull} `n' patients") local(top) align(center)
+foreach k in 1 0 {
+    local name = cond(`k', "Spironolactone", "Placebo")
+    local side = cond(`k', "", "right")
+    count if arm == `k'
+    local n = r(N)
+    count if arm == `k' &amp; missing(outcome)
+    local x = r(N)
+    consort add, title("{bf:`name'}") text("{&amp;bull} `n' patients") ///
+        parent_node(`top') local(g) width_multiplier(1.1)
+    consort add, title("{bf:Excluded}") text("{&amp;bull} `x' without outcome") ///
+        parent_node(`g') offnode `side'
+    consort add, title("{bf:Analysed}") text("{&amp;bull} `=`n'-`x'' patients") parent_node(`g')
+}
+consort draw, name(consort3, replace) cornerradius(.35)</code></pre></div>
+<figure><img src="img/consort_data.png" alt="CONSORT diagram with rounded boxes and numbers counted from simulated data" loading="lazy">
+<figcaption>All numbers are counted from the data. The corners are rounded with cornerradius().</figcaption></figure>
+
+<h3 id="ex4">Example 4: Extra arrows in a crossover trial</h3>
+<p>In a crossover trial the arrows cross after the washout, and each group changes to the other drug. Boxes n5 and n6 are drawn without their own arrows. The diagram is first computed with <code>nodraw</code> to get the coordinates of the boxes, and then drawn with two extra arrows.</p>
+<div class="codewrap"><pre><code>consort init
+consort add, title("Enrollment") text("") local(n1) align(center)
+consort add, title("Randomization") text("") local(n2) parent_node(`n1') width_multiplier(1.1) align(center)
+consort add, title("Drug A") text("") local(n3) parent_node(`n2') align(center)
+consort add, title("Drug B") text("") local(n4) parent_node(`n2') align(center)
+consort add, title("Washout") text("") local(n5) parent_node(`n3') align(center) width_multiplier(1.1) hidearrow
+consort add, title("Washout") text("") local(n6) parent_node(`n4') align(center) width_multiplier(1.1) hidearrow
+consort add, title("Drug A") text("") local(n7) parent_node(`n5') align(center)
+consort add, title("Drug B") text("") local(n8) parent_node(`n6') align(center)
+
+consort draw, name(crossover, replace) nodraw text_gap(0.1)
+local yx1=`"`=r(coordinates)["n5","bottom"]' `=r(coordinates)["n5","mid_x"]'"'
+local yx2=`"`=r(coordinates)["n8","top"]' `=r(coordinates)["n8","mid_x"]'"'
+local yx3=`"`=r(coordinates)["n6","bottom"]' `=r(coordinates)["n6","mid_x"]'"'
+local yx4=`"`=r(coordinates)["n7","top"]' `=r(coordinates)["n7","mid_x"]'"'
+consort draw, name(crossover, replace) text_gap(0.1) arrow(s `yx1' `yx2') arrow(s `yx3' `yx4')</code></pre></div>
+<figure><img class="narrow" src="img/consort_crossover.png" alt="Flowchart of a crossover trial with crossing arrows after the washout" loading="lazy">
+<figcaption>The crossover design.</figcaption></figure>
+
+<h3 id="ex5">Example 5: Any decision tree</h3>
+<p>The same tools draw flowcharts that have nothing to do with trials.</p>
+<figure><img src="img/consort_horse.png" alt="Humorous flowchart that decides whether you are a horse" loading="lazy">
+<figcaption>A diagnostic pathway of limited clinical value.</figcaption></figure>
+
+<h2 id="know">Good to know</h2>
+<ul>
+  <li>Stata can't measure the exact width of text in a graph. If a box is too narrow or too wide, adjust it with <code>width_multiplier()</code>, or all of them with <code>fratio()</code> in <code>consort init</code>.</li>
+</ul>
+<p class="back"><a href="../packages.html">← Stata packages</a></p>
+
+<footer>
+  <p>Written by Barna Szabó-Söderberg. <a href="../feedback.html?from=packages/consort.html">Send feedback</a><br>
+  This website was created with the help of Claude AI (Opus 5.5 and 5.6, Anthropic).</p>
+  <p>The Stata packages were developed or improved with the help of AI under human supervision; the help file of each package gives the details.</p>
+</footer>
+</main>
+<aside class="toc-right" aria-label="On this page"><p>On this page</p><ul id="otp"></ul></aside>
+</div>
+<script>
+document.querySelectorAll('.codewrap').forEach(function(w){
+  var b=document.createElement('button');b.className='btn';b.type='button';b.textContent='Copy';w.appendChild(b);
+  b.addEventListener('click',function(){
+    var t=w.querySelector('pre').innerText;
+    if(navigator.clipboard){navigator.clipboard.writeText(t).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1500)},function(){})}
+  });
+});
+(function(){
+  var s=document.querySelector('.subnav'),c=s&&s.querySelector('.active');if(c)s.scrollLeft=c.offsetLeft-60;
+})();
+(function(){
+  var hs=[].slice.call(document.querySelectorAll('main h2, main h3')),otp=document.getElementById('otp'),n=0;
+  if(hs.length<2){otp.parentNode.classList.add('empty');return}
+  hs.forEach(function(h){
+    if(!h.id)h.id='s'+(++n);
+    var li=document.createElement('li');
+    li.innerHTML='<a href="#'+h.id+'"'+(h.tagName==='H3'?' class="sub"':'')+'>'+h.textContent+'</a>';
+    otp.appendChild(li);
+  });
+  var links=[].slice.call(otp.querySelectorAll('a'));
+  function spy(){
+    var y=window.scrollY+130,a=0;
+    hs.forEach(function(h,i){if(h.offsetTop<=y)a=i});
+    links.forEach(function(l,i){l.classList.toggle('active',i===a)});
+  }
+  window.addEventListener('scroll',spy,{passive:true});spy();
+})();
+(function(){
+  var f=document.getElementById('fbform');if(!f)return;
+  var r=document.getElementById('fbresult'),b=f.querySelector('.send');
+  try{var m=/[?&]from=([^&]*)/.exec(location.search);document.getElementById('fbpage').value=m?decodeURIComponent(m[1]):''}catch(e){}
+  if(/^YOUR_/.test(f.access_key.value)){r.textContent='The feedback form is not set up yet.';r.className='fbresult err';b.disabled=true;return}
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    if(f.botcheck.checked)return;
+    var d={};new FormData(f).forEach(function(v,k){d[k]=v});
+    b.disabled=true;r.className='fbresult';r.textContent='Sending…';
+    fetch(f.action,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(d)})
+      .then(function(x){return x.json().then(function(j){return {ok:x.ok,j:j}})})
+      .then(function(o){
+        if(o.ok){f.reset();r.className='fbresult ok';r.textContent='Thank you, your message has been sent.'}
+        else{r.className='fbresult err';r.textContent='Sorry, the message could not be sent'+(o.j&&o.j.message?' ('+o.j.message+')':'')+'. Please try again later.'}
+      })
+      .catch(function(){r.className='fbresult err';r.textContent='Sorry, the message could not be sent. Please check your connection and try again.'})
+      .then(function(){b.disabled=false});
+  });
+})();
+</script>
+</body>
+</html>

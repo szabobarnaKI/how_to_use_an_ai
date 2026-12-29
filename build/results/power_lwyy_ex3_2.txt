@@ -1,0 +1,29 @@
+LWYY model: estimated sample size and number of events
+Test of rate ratio = 1, two-sided
+Method: sandwich variance
+
+Data in memory                             =       300 subjects, 610 events
+Frailty variance (theta)                   =    0.7607  (from the data)
+Mean cumulative baseline rate              =    2.3922  (from the pooled data)
+  mean square                              =    5.8438  (from the data)
+Significance level (alpha)                 =    0.0500
+Rate ratio (experimental/control)          =    0.7000
+Power                                      =    0.8000
+
+Inflation factor                           =    2.5304
+  95% confidence interval                  =    2.0575 to    3.2148
+Number of events                           =       645
+  95% confidence interval                  =       525 to       819
+  without heterogeneity (theta = 0)        =       255
+Number of subjects                         =       318
+  95% confidence interval                  =       262 to       385
+  control                                  =       159
+  experimental                             =       159
+
+Note: the baseline rate from the data applies only if follow-up in the planned trial is
+      like that in the data (mean 1.992 per subject, in the time unit of stset). Shorter
+      follow-up lowers the power if the number of subjects is fixed, longer follow-up if
+      the number of events is fixed.
+
+Note: pooled assumes that the rate ratio and the allocation of the planned trial also
+      hold in the data.

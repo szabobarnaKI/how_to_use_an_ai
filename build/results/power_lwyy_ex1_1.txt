@@ -1,0 +1,21 @@
+LWYY model: estimated sample size and number of events
+Test of rate ratio = 1, two-sided
+Method: sandwich variance
+
+Frailty variance (theta)                   =    0.5000
+Mean cumulative baseline rate              =    2.5000
+  mean square                              =    6.2500  (equal follow-up)
+Significance level (alpha)                 =    0.0500
+Rate ratio (experimental/control)          =    0.8000
+Power                                      =    0.8000
+
+Inflation factor                           =    2.1111
+Number of events                           =     1,348
+  without heterogeneity (theta = 0)        =       639
+Number of subjects                         =       600
+  control                                  =       300
+  experimental                             =       300
+
+Note: cumhaz() alone assumes that all subjects are followed equally long, without
+      dropout. If follow-up will vary, the power will be lower than shown: give cumsq(),
+      or give rate() and followup() instead.

@@ -1,0 +1,3 @@
+Read the project description
+----
+Create stdotplot.ado and test do file

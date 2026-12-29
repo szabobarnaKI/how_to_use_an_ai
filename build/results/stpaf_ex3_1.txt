@@ -1,0 +1,11 @@
+Population attributable fraction after stcox          Clusters     =       600
+Estimand: 1 - E[cf. events] / E[observed events]      Failures     =       473
+Counterfactual: sbp<=140                              Event times  =       473
+Std. err. from the influence function, clustered on id (e(clustvar))
+
+------------------------------------------------------------------------------------
+    Scenario |  Horizon    PAF      Std.Err.   [95% Conf. Interval]    E[obs]    E[cf]
+-------------+----------------------------------------------------------------------
+    sbp<=140 |     3.83    0.0288    0.0123    [ 0.0045, 0.0526]        473.0     459.4
+------------------------------------------------------------------------------------
+CI is computed on the log(1-PAF) scale and back-transformed.

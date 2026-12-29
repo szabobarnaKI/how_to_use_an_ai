@@ -1,0 +1,135 @@
+<h1>assumptiontest</h1>
+<p class="lede">Tests the assumptions of the last fitted regression model, says which ones are violated, and lists those that no test can check.</p>
+@@PKBOX@@
+
+<h2 id="why">Why this command</h2>
+<p>Every regression model rests on assumptions, and every type of model has its own tests. In Stata they are spread over many postestimation commands, and some don't work after robust standard errors or time-varying effects. With many models in a project, some checks are easily forgotten.</p>
+<p><code>assumptiontest</code> recognizes the model and runs the relevant tests with one line. It separates critical violations, such as non-proportional hazards in a Cox model, from less serious flags. By default a critical violation stops the do-file, so a problem can't pass unnoticed in a long run. It also lists assumptions that the data can't test, for example non-informative censoring, because these must be judged by the researcher.</p>
+<p>It covers <code>regress</code>, <code>logit</code>, <code>logistic</code>, <code>firthlogit</code> (from SSC), <code>poisson</code>, <code>nbreg</code>, <code>stcox</code> and <code>streg</code> (exponential and Weibull).</p>
+
+<h2 id="syntax">Syntax</h2>
+[[code]]
+assumptiontest [, options]
+[[/code]]
+<table class="opts">
+  <thead><tr><th>Option</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>continue</code></td><td>don't stop when a critical assumption is violated</td></tr>
+    <tr><td><code>spline(varlist)</code></td><td>these variables form one spline and are not tested for linearity; repeatable</td></tr>
+    <tr><td><code>critical()</code>, <code>noncritical()</code></td><td>change which tests are critical</td></tr>
+    <tr><td><code>alpha(#)</code></td><td>significance level; default 0.05</td></tr>
+    <tr><td><code>graphpath(path)</code></td><td>save Schoenfeld plots of covariates that fail the proportional hazards test</td></tr>
+    <tr><td><code>noreturn</code></td><td>leave <code>r()</code> from the estimation unchanged</td></tr>
+  </tbody>
+</table>
+
+<h2 id="tests">What is tested</h2>
+<table>
+  <thead><tr><th>Model</th><th>Critical</th><th>Flags</th></tr></thead>
+  <tbody>
+    <tr><td>Cox</td><td>proportional hazards, linearity</td><td>calibration, influential observations</td></tr>
+    <tr><td>Exponential, Weibull</td><td>proportional hazards, linearity, shape of the hazard</td><td>calibration, influential observations</td></tr>
+    <tr><td>Logistic</td><td>separation, linearity</td><td>events per coefficient, Hosmer-Lemeshow, link test, influential observations</td></tr>
+    <tr><td>Linear</td><td>linearity, constant variance</td><td>RESET, normality, collinearity, influential observations</td></tr>
+    <tr><td>Poisson</td><td>equidispersion, linearity</td><td>goodness of fit, excess zeros, influential observations</td></tr>
+    <tr><td>Negative binomial</td><td>linearity</td><td>overdispersion, variance function, goodness of fit, excess zeros, influential observations</td></tr>
+  </tbody>
+</table>
+
+<h2 id="examples">Examples</h2>
+<p>Examples 3 to 5 use simulated data.</p>
+<details><summary>Show the code for the example data</summary>
+[[code]]
+clear
+set seed 20261228
+set obs 2000
+gen long id = _n
+gen byte sex   = runiform() < .5
+gen double age = 40 + 45*runiform()
+gen double bmi = 27 + 4*rnormal()
+gen byte nyha  = 1 + irecode(runiform(), .3, .7)
+gen byte treat = runiform() < .5
+gen double sbp = 110 + .4*age + .6*bmi + 3*sex + 12*rnormal()
+foreach y in death hfhosp stroke {
+    gen byte `y' = runiform() < invlogit(-5 + .045*age + .3*(nyha - 1) + .2*sex)
+}
+* time to event: U-shaped effect of age, and a treatment effect that fades after 1 year
+gen double h = .15*exp(.0025*(age - 60)^2 + .2*sex)
+gen double t = rexponential(1/(h*exp(-treat)))
+replace t = 1 + rexponential(1/(h*exp(.3*treat))) if t > 1
+gen byte d = t < 5
+replace t = min(t, 5)
+save cohort2000, replace
+[[/code]]
+</details>
+
+<h3 id="ex1">Example 1: One line after the model</h3>
+[[code]]
+sysuse auto, clear
+regress price weight i.foreign
+assumptiontest
+[[/code]]
+[[res]]
+<p>Each assumption gets a line with the result, the test statistic and the p-value. The label is <code>OK</code>, <code>VIOLATED</code> (critical), <code>FLAG</code> (not critical), <code>INFO</code>, <code>NOT RUN</code> or <code>NOT TESTABLE</code>. If a critical assumption is violated, the command ends with error 459 after showing all results.</p>
+
+<h3 id="ex2">Example 2: A Cox model, without stopping</h3>
+<p>While exploring, it is practical to see the results and go on. The folder receives plots of the covariates that fail the proportional hazards test.</p>
+[[code]]
+webuse drugtr, clear
+stcox i.drug age
+assumptiontest, continue graphpath("C:/results/graphs")
+[[/code]]
+[[res]]
+
+<h3 id="ex3">Example 3: Fix a violated assumption and test again</h3>
+<p>Here the effect of age is not linear, and the effect of the treatment fades with time.</p>
+[[code]]
+use cohort2000, clear
+stset t, failure(d)
+stcox i.treat age i.sex
+assumptiontest, continue
+[[/code]]
+[[res]]
+<p>Replace age with a spline and tell the command which variables belong together:</p>
+[[code]]
+mkspline agesp = age, cubic nknots(4)
+stcox i.treat agesp1 agesp2 agesp3 i.sex
+assumptiontest, spline(agesp1 agesp2 agesp3) continue graphpath("C:/results/graphs")
+[[/code]]
+[[run]]
+local ph : dir "$WX/graphs" files "ph_*treat*.png"
+local ph1 : word 1 of `ph'
+if `"`ph1'"' != "" copy `"$WX/graphs/`ph1'"' "$WF/assumptiontest_ph.png", replace
+else display as error "no Schoenfeld plot for treat"
+[[/run]]
+[[res]]
+<p>The spline takes care of age. The treatment is still flagged, and its Schoenfeld plot was saved:</p>
+[[fig assumptiontest_ph|The curve is not flat: the effect of the treatment changes with time.|Schoenfeld residual plot for treatment with a curve that rises over time]]
+
+<h3 id="ex4">Example 4: Set your own priorities</h3>
+<p>Normal residuals matter little in a large sample but more in a small one. Here normality is made critical, and the limit for collinearity is stricter.</p>
+[[code]]
+use cohort2000, clear
+regress sbp age bmi i.sex
+assumptiontest, critical(normal) vifcut(5)
+[[/code]]
+
+<h3 id="ex5">Example 5: Check many models in a loop</h3>
+<p>The results are stored, so a loop can collect them.</p>
+[[code]]
+use cohort2000, clear
+foreach y in death hfhosp stroke {
+    quietly logit `y' age i.sex i.nyha
+    quietly assumptiontest, continue
+    display "`y': " r(n_violated) " violated, " r(n_flagged) " flagged"
+}
+[[/code]]
+[[res]]
+
+<h2 id="know">Good to know</h2>
+<ul>
+  <li>The help file has a suggested text for the methods section, with references.</li>
+  <li>There is no adjustment for multiple testing. With many covariates, an occasional rejection is expected by chance. In very large samples, unimportant deviations become significant.</li>
+  <li>Your estimation results are kept, so you can continue with other postestimation commands.</li>
+</ul>
+<p class="back"><a href="../packages.html">← Stata packages</a></p>

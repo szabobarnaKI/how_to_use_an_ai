@@ -1,0 +1,13 @@
+Population attributable fraction after stcox          Clusters     =       600
+Estimand: 1 - E[cf. events] / E[observed events]      Failures     =       473
+Counterfactual: smoke=0                               Event times  =       473
+Std. err. from the influence function, clustered on id (e(clustvar))
+
+------------------------------------------------------------------------------------
+    Scenario |  Horizon    PAF      Std.Err.   [95% Conf. Interval]    E[obs]    E[cf]
+-------------+----------------------------------------------------------------------
+     smoke=0 |        1    0.1219    0.0354    [ 0.0498, 0.1886]        178.0     156.3
+     smoke=0 |        2    0.1345    0.0383    [ 0.0561, 0.2064]        338.0     292.5
+     smoke=0 |        3    0.1386    0.0392    [ 0.0583, 0.2120]        438.0     377.3
+------------------------------------------------------------------------------------
+CI is computed on the log(1-PAF) scale and back-transformed.

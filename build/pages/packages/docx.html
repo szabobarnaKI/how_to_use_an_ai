@@ -1,0 +1,111 @@
+<h1>docx</h1>
+<p class="lede">Makes formatted Word reports from Stata with fewer commands than <code>putdocx</code>: title page, linked table of contents, shaded tables, and markup in the text.</p>
+@@PKBOX@@
+
+<h2 id="why">Why this command</h2>
+<p>Copying results from Stata to Word by hand takes time and causes errors. Stata's <code>putdocx</code> solves this, but a report with a title page, headings, a table of contents and readable tables takes many lines of code, and superscripts or italics inside a sentence have to be put together piece by piece.</p>
+<p><code>docx</code> has one-line commands for these parts. Text can contain the same markup as Stata graphs, so R² or an italic <em>P</em> is written where it belongs. Everything that <code>docx</code> doesn't define is passed on to <code>putdocx</code>, so you can mix the two and use it in existing do-files.</p>
+<p>Some hospitals and universities require a Microsoft sensitivity label on every document. <code>docx</code> can copy the label from a labelled file, so that Word opens the report as labelled and editable.</p>
+
+<h2 id="syntax">Syntax</h2>
+[[code]]
+docx subcommand [, options]
+[[/code]]
+<table class="opts">
+  <thead><tr><th>Subcommand</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>begin</code></td><td>starts a document with page numbers; <code>font()</code> sets its font</td></tr>
+    <tr><td><code>maintitle</code>, <code>author</code>, <code>date</code></td><td>title page</td></tr>
+    <tr><td><code>starttoc</code></td><td>inserts a table of contents</td></tr>
+    <tr><td><code>title</code>, <code>subtitle</code></td><td>headings; <code>toc</code> adds them to the table of contents</td></tr>
+    <tr><td><code>text</code>, <code>table</code>, <code>collect</code></td><td>as in <code>putdocx</code>, with markup</td></tr>
+    <tr><td><code>tableshader</code></td><td>shades the header and every other row of a table</td></tr>
+    <tr><td><code>checkpoint</code></td><td>saves a copy without closing the document</td></tr>
+    <tr><td><code>save</code></td><td>saves the document, with a running number or a fixed name</td></tr>
+    <tr><td><code>label</code></td><td>copies or shows a sensitivity label</td></tr>
+  </tbody>
+</table>
+
+<h2 id="examples">Examples</h2>
+<h3 id="ex1">Example 1: A short report</h3>
+[[code]]
+docx begin
+docx title, text(Results)
+docx paragraph
+docx text "Adjusted {bf:HR}{sub:adj} = 0.82, R{sup:2} = 0.31, {it:P} {&lt} 0.001"
+docx save "C:/Project1/Results/short.docx", replace
+[[/code]]
+[[fig docx_short|The saved document, shown in LibreOffice.|Word page with a heading and one line of text with subscript, superscript and italics]]
+
+<h3 id="ex2">Example 2: Tables</h3>
+<p>A table is made as in <code>putdocx</code>. <code>tableshader</code> finds the header rows and shades the rest.</p>
+[[code]]
+sysuse auto, clear
+docx begin
+docx subtitle, text(Cars in the data)
+docx table t1 = data(make price mpg) in 1/10, varnames headerrow(1)
+docx tableshader, tbl(t1)
+docx save "C:/Project1/Results/table.docx", replace
+[[/code]]
+[[fig docx_table|The table after <code>tableshader</code>, shown in LibreOffice.|Word page with a table of ten cars, a shaded header and shaded rows]]
+<p>Markup also works in variable labels, for example in a regression table (Stata 17 or later). <code>etable</code> makes the table and <code>docx collect</code> puts it into the document:</p>
+[[code]]
+label variable weight "Weight ({it:lb})"
+label variable mpg "Mileage (miles gal{sup:-1})"
+docx begin
+regress price weight mpg
+etable
+docx collect
+docx save "C:/Project1/Results/model.docx", replace
+[[/code]]
+[[fig docx_model|A regression table with markup in the labels, shown in LibreOffice.|Word page with a regression table]]
+
+<h3 id="ex3">Example 3: A full report</h3>
+<p>The table of contents must be started before the headings that it lists. Each line becomes a link to its heading.</p>
+[[code]]
+docx begin
+docx paragraph
+docx emptylines, lines(14)
+docx maintitle, text(Statistical analysis report)
+docx maintitle, text(Project 1) newline
+docx date
+docx author, text(Jane Doe)
+docx pagebreak
+
+docx starttoc
+docx pagebreak
+
+docx title, text(1 Baseline characteristics) toc page(3)
+docx subtitle, text(1.1 Study population) toc page(3)
+putdocx textblock begin, indent(left,0.5)
+Text to be added to the paragraph...
+putdocx textblock end
+docx subtitle, text(1.2 Outcomes) toc page(3)
+webuse drugtr, clear
+sts graph, by(drug)
+graph export km.png, replace
+docx paragraph
+putdocx image km.png, width(4)
+
+docx save, path("C:/Project1/Results") filestub("report")
+display "Saved to `r(fname)'"
+[[/code]]
+[[fig docx_report|The full report: title page, table of contents and results, shown in LibreOffice.|Three pages of a Word report: title page, table of contents with links, and a page with headings, text and a survival graph]]
+<p>With <code>path()</code> and <code>filestub()</code> every run gets a new number (<code>report1.docx</code>, <code>report2.docx</code>), so an earlier report is never overwritten.</p>
+
+<h3 id="ex4">Example 4: Sensitivity labels and drafts</h3>
+<p>Save an empty Word document with the right label once, and use it as the source.</p>
+[[code norun]]
+docx checkpoint, name("C:/Project1/Results/draft.docx") replace
+docx save "C:/Project1/Results/report.docx", replace senslabel("H:/templates/labelled.docx")
+docx label "C:/Project1/Results/report.docx"
+[[/code]]
+<p>The checkpoint lets you look at the report while a long do-file is still running. The last line shows the label of the saved file.</p>
+
+<h2 id="know">Good to know</h2>
+<ul>
+  <li>Save a report that has a table of contents with <code>docx save</code>, not <code>putdocx save</code>. Otherwise the links are missing.</li>
+  <li>Page numbers in the table of contents have to be given by hand with <code>page()</code>, because Stata doesn't know on which page a heading ends up. If the links are enough, skip <code>page()</code>, and use <code>docx starttoc, nopage</code> to leave out the column heading “Page”.</li>
+  <li>Tested on Stata 19 and Stata 16.1 on Windows.</li>
+</ul>
+<p class="back"><a href="../packages.html">← Stata packages</a></p>

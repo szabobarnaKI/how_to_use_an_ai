@@ -1,0 +1,141 @@
+<h1>consort</h1>
+<p class="lede">Draws CONSORT diagrams and other vertical flowcharts as Stata graphs, one box at a time.</p>
+@@PKBOX@@
+
+<h2 id="why">Why this command</h2>
+<p>A report of a randomized trial needs a diagram of how many patients were screened, randomized, excluded and analysed. Observational studies need a similar chart for the selection of the cohort. These figures are often drawn by hand in a presentation program, and the numbers are typed in. When the data are updated, some numbers are easily missed.</p>
+<p>With <code>consort</code> the diagram is part of the do-file. The numbers can come directly from the data, the boxes are placed automatically, and the result is an ordinary Stata graph that can be exported in any format.</p>
+
+<h2 id="syntax">Syntax</h2>
+[[code]]
+consort init [, init_options]
+consort add, title(string) text(string) [parent_node(#) local(name) add_options]
+consort draw [, draw_options]
+[[/code]]
+<table class="opts">
+  <thead><tr><th>Option</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>title()</code>, <code>text()</code></td><td>content of the box; at least one is needed</td></tr>
+    <tr><td><code>local(name)</code></td><td>saves the number of the new box in a local macro</td></tr>
+    <tr><td><code>parent_node(#)</code></td><td>the box above, from which the arrow comes</td></tr>
+    <tr><td><code>offnode</code>, <code>right</code></td><td>a side box, usually for excluded patients; placed on the left, or on the right</td></tr>
+    <tr><td><code>align()</code>, <code>bgcolor()</code>, <code>bcolor()</code></td><td>alignment and colours</td></tr>
+    <tr><td><code>arrow()</code></td><td>with <code>draw</code>: an extra arrow between any two points</td></tr>
+    <tr><td><code>cornerradius(#)</code></td><td>with <code>draw</code>: rounded corners</td></tr>
+  </tbody>
+</table>
+
+<h2 id="examples">Examples</h2>
+<h3 id="ex1">Example 1: A two-arm trial</h3>
+<p>Start the diagram, add the boxes from top to bottom, and draw. Each box is told which box it follows.</p>
+[[code]]
+consort init
+consort add, title("{bf:Enrolment}") text("{&bull} 1775 patients") local(top) align(center)
+consort add, title("{bf:Spironolactone}") text("{&bull} 890 patients") ///
+    parent_node(`top') local(a) width_multiplier(1.1)
+consort add, title("{bf:Placebo}") text("{&bull} 885 patients") ///
+    parent_node(`top') local(b)
+consort add, title("{bf:Analysis cohort}") text("{&bull} 890 patients") parent_node(`a')
+consort add, title("{bf:Analysis cohort}") text("{&bull} 885 patients") parent_node(`b')
+consort draw, name(consort, replace)
+graph export consort.png, replace
+[[/code]]
+[[run]]
+wxfig consort_two_arm
+[[/run]]
+[[fig consort_two_arm|The diagram drawn by these lines.|CONSORT diagram: enrolment, two randomized groups and their analysis cohorts]]
+<p>Titles and texts can contain the same markup as other Stata graphs. <code>{break}</code> starts a new line, also inside a format, for example <code>{bf:Randomized to{break}placebo}</code>. <code>width_multiplier(1.1)</code> makes a box 10% wider.</p>
+
+<h3 id="ex2">Example 2: Excluded patients</h3>
+<p>Side boxes are added with <code>offnode</code>, to the left or to the <code>right</code>.</p>
+[[code]]
+consort init
+consort add, title("{bf:Enrolment}") text("{&bull} 1775 patients") local(top) align(center)
+consort add, title("{bf:Spironolactone}") text("{&bull} 890 patients") ///
+    parent_node(`top') local(a) width_multiplier(1.1)
+consort add, title("{bf:Placebo}") text("{&bull} 885 patients") ///
+    parent_node(`top') local(b)
+consort add, title("{bf:Excluded}") text("{&bull} 4 patients with missing data") ///
+    parent_node(`a') offnode
+consort add, title("{bf:Excluded}") text("{&bull} 6 patients with missing data") ///
+    parent_node(`b') offnode right
+consort add, title("{bf:Analysis cohort}") text("{&bull} 886 patients") parent_node(`a')
+consort add, title("{bf:Analysis cohort}") text("{&bull} 879 patients") parent_node(`b')
+consort draw, name(consort2, replace)
+[[/code]]
+[[run]]
+wxfig consort_excluded
+[[/run]]
+[[fig consort_excluded|Excluded patients on both sides.|CONSORT diagram with side boxes for excluded patients]]
+<figure><img src="img/consort_rct.png" alt="CONSORT diagram: assessed for eligibility, screen failures, randomized to treatment A or B, exclusions, full analysis set, withdrawals" loading="lazy">
+<figcaption>A complete diagram for an invented trial, built with the same commands.</figcaption></figure>
+
+<h3 id="ex3">Example 3: Numbers from the data</h3>
+<p>Count the patients in the do-file, and the diagram is always up to date.</p>
+[[code]]
+clear
+set seed 20261228
+set obs 500
+gen byte arm = runiform() < .5
+gen double outcome = rnormal() if runiform() > .03
+
+count
+local n = r(N)
+consort init
+consort add, title("{bf:Randomized}") text("{&bull} `n' patients") local(top) align(center)
+foreach k in 1 0 {
+    local name = cond(`k', "Spironolactone", "Placebo")
+    local side = cond(`k', "", "right")
+    count if arm == `k'
+    local n = r(N)
+    count if arm == `k' & missing(outcome)
+    local x = r(N)
+    consort add, title("{bf:`name'}") text("{&bull} `n' patients") ///
+        parent_node(`top') local(g) width_multiplier(1.1)
+    consort add, title("{bf:Excluded}") text("{&bull} `x' without outcome") ///
+        parent_node(`g') offnode `side'
+    consort add, title("{bf:Analysed}") text("{&bull} `=`n'-`x'' patients") parent_node(`g')
+}
+consort draw, name(consort3, replace) cornerradius(.35)
+[[/code]]
+[[run]]
+wxfig consort_data
+[[/run]]
+[[fig consort_data|All numbers are counted from the data. The corners are rounded with cornerradius().|CONSORT diagram with rounded boxes and numbers counted from simulated data]]
+
+<h3 id="ex4">Example 4: Extra arrows in a crossover trial</h3>
+<p>In a crossover trial the arrows cross after the washout, and each group changes to the other drug. Boxes n5 and n6 are drawn without their own arrows. The diagram is first computed with <code>nodraw</code> to get the coordinates of the boxes, and then drawn with two extra arrows.</p>
+[[code]]
+consort init
+consort add, title("Enrollment") text("") local(n1) align(center)
+consort add, title("Randomization") text("") local(n2) parent_node(`n1') width_multiplier(1.1) align(center)
+consort add, title("Drug A") text("") local(n3) parent_node(`n2') align(center)
+consort add, title("Drug B") text("") local(n4) parent_node(`n2') align(center)
+consort add, title("Washout") text("") local(n5) parent_node(`n3') align(center) width_multiplier(1.1) hidearrow
+consort add, title("Washout") text("") local(n6) parent_node(`n4') align(center) width_multiplier(1.1) hidearrow
+consort add, title("Drug A") text("") local(n7) parent_node(`n5') align(center)
+consort add, title("Drug B") text("") local(n8) parent_node(`n6') align(center)
+
+consort draw, name(crossover, replace) nodraw text_gap(0.1)
+local yx1=`"`=r(coordinates)["n5","bottom"]' `=r(coordinates)["n5","mid_x"]'"'
+local yx2=`"`=r(coordinates)["n8","top"]' `=r(coordinates)["n8","mid_x"]'"'
+local yx3=`"`=r(coordinates)["n6","bottom"]' `=r(coordinates)["n6","mid_x"]'"'
+local yx4=`"`=r(coordinates)["n7","top"]' `=r(coordinates)["n7","mid_x"]'"'
+consort draw, name(crossover, replace) text_gap(0.1) arrow(s `yx1' `yx2') arrow(s `yx3' `yx4')
+[[/code]]
+[[run]]
+wxfig consort_crossover
+[[/run]]
+<figure><img class="narrow" src="img/consort_crossover.png" alt="Flowchart of a crossover trial with crossing arrows after the washout" loading="lazy">
+<figcaption>The crossover design.</figcaption></figure>
+
+<h3 id="ex5">Example 5: Any decision tree</h3>
+<p>The same tools draw flowcharts that have nothing to do with trials.</p>
+<figure><img src="img/consort_horse.png" alt="Humorous flowchart that decides whether you are a horse" loading="lazy">
+<figcaption>A diagnostic pathway of limited clinical value.</figcaption></figure>
+
+<h2 id="know">Good to know</h2>
+<ul>
+  <li>Stata can't measure the exact width of text in a graph. If a box is too narrow or too wide, adjust it with <code>width_multiplier()</code>, or all of them with <code>fratio()</code> in <code>consort init</code>.</li>
+</ul>
+<p class="back"><a href="../packages.html">← Stata packages</a></p>

@@ -1,0 +1,178 @@
+<h1>stpaf</h1>
+<p class="lede">Estimates the population attributable fraction (PAF) after <code>stcox</code>: the share of events that would have been avoided if a risk factor had been removed or reduced.</p>
+@@PKBOX@@
+
+<h2 id="why">Why this command</h2>
+<p>A hazard ratio tells how strong a risk factor is, not how much it matters in the population. A strong but rare risk factor may explain few events, and a weak but common one may explain many. The PAF combines both and answers the question that prevention and health policy ask.</p>
+<p>In cohort and registry studies, the risk factor often changes during follow-up and the outcome often recurs. <code>stpaf</code> was written for this situation. It uses the time-varying covariates of the fitted model and covers both the Cox model and the Lin-Wei-Yang-Ying (LWYY) model for recurrent events. It also handles Ghosh-Lin data from <a href="ghoshlin.html"><code>ghoshlin</code></a>, weights and multiply imputed data.</p>
+
+<h2 id="syntax">Syntax</h2>
+[[code]]
+stpaf [if] [in], eliminate(varlist) | set(var=# ...) | cap(var=# ...)  [options]
+stpaf [if] [in], varlevels(varname[=#])  [options]
+stpaf [if] [in], combined(factorlist)  [options]
+[[/code]]
+<table class="opts">
+  <thead><tr><th>Option</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>eliminate()</code></td><td>what if these variables had been 0?</td></tr>
+    <tr><td><code>set()</code></td><td>what if the variable had had this value?</td></tr>
+    <tr><td><code>cap()</code></td><td>what if the variable had never exceeded this value?</td></tr>
+    <tr><td><code>varlevels()</code></td><td>PAF of each level of a categorical exposure; they add up to the joint PAF</td></tr>
+    <tr><td><code>combined()</code></td><td>divides the joint PAF of 2 to 8 risk factors between them</td></tr>
+    <tr><td><code>horizon()</code></td><td>PAF up to these time points; default is the whole follow-up</td></tr>
+    <tr><td><code>each</code></td><td>also report each change on its own</td></tr>
+    <tr><td><code>vce(if | jackknife)</code></td><td>variance; the jackknife is the default with fewer than 100 clusters</td></tr>
+  </tbody>
+</table>
+
+<h2 id="examples">Examples</h2>
+<p>Example 1 and Example 5 use data that you can load. The others use a simulated cohort of 600 people in long format, with the variables <code>id</code>, <code>tstart</code>, <code>tstop</code> (years) and <code>event</code>.</p>
+<details><summary>Show the code for the example data</summary>
+[[code]]
+clear
+set seed 20261228
+set obs 600
+gen long id = _n
+gen byte sex   = runiform() < .5
+gen double age = 50 + 20*runiform()
+gen double u   = rgamma(2, .5)              // differences between patients
+gen double r   = runiform()
+gen byte diab1 = r < .08                    // diabetes, tablets
+gen byte diab2 = inrange(r, .08, .2)        // diabetes, insulin
+gen double fup = 1 + 3*runiform()
+expand 8                                    // half-year periods
+bysort id: gen double tstart = (_n - 1)/2
+keep if tstart < fup
+gen double tstop = min(tstart + .5, fup)
+by id: gen byte smoke = runiform() < .35 if _n == 1
+by id: replace smoke = cond(runiform() < .15, 1 - smoke[_n-1], smoke[_n-1]) if _n > 1
+by id: gen double bmi = 27 + 4*rnormal() if _n == 1
+by id: replace bmi = bmi[_n-1] + .5*rnormal() if _n > 1
+gen byte bmicat = irecode(bmi, 25, 30)
+label define bmil 0 "Normal" 1 "Overweight" 2 "Obesity"
+label values bmicat bmil
+gen double sbp = 135 + 15*rnormal()
+gen double rate = .25*u*exp(.6*smoke + .04*(bmi - 27) + .01*(sbp - 135) ///
+    + .5*diab1 + .8*diab2 + .02*(age - 60))
+gen double wait = rexponential(1/rate)
+gen byte event = wait < tstop - tstart
+expand 2 if event, gen(rest)                // time after the event
+replace tstop  = tstart + wait if event & !rest
+replace tstart = tstart + wait if rest
+replace event  = 0 if rest
+sort id tstart
+save cohort, replace
+[[/code]]
+</details>
+
+<h3 id="ex1">Example 1: One event, one baseline covariate</h3>
+[[code]]
+webuse drugtr, clear
+stcox i.drug age, breslow
+stpaf, set(drug=0)
+[[/code]]
+[[res]]
+<p>This asks what would have happened if nobody had received the drug. The drug is protective, so the PAF is negative: there would have been more events.</p>
+
+<h3 id="ex2">Example 2: Recurrent events and a time-varying exposure</h3>
+<p><code>exit(time .)</code> keeps the follow-up after the first event. Smoking may change between the records of a patient.</p>
+[[code]]
+use cohort, clear
+stset tstop, id(id) failure(event) time0(tstart) exit(time .)
+stcox i.smoke age bmi, vce(cluster id)
+stpaf, eliminate(smoke) horizon(1 2 3)
+[[/code]]
+[[res]]
+<p>The result is the share of events during the first 1, 2 and 3 years that would have been avoided if nobody had smoked at any time.</p>
+<p>The results are stored in <code>r(table)</code>. With more time points they can be drawn as a curve:</p>
+[[code]]
+stpaf, eliminate(smoke) horizon(0.25(0.25)3.5)
+matrix T = r(table)
+frame create curve
+frame curve {
+    svmat double T, names(col)
+    twoway (rarea lb ub horizon, color(%30)) (line paf horizon), yline(0) legend(off) ///
+        ytitle("PAF of smoking") xtitle("Years")
+}
+[[/code]]
+[[run]]
+wxfig stpaf_horizon
+[[/run]]
+[[fig stpaf_horizon|PAF of smoking by length of follow-up, with 95% confidence interval.|Line with a shaded confidence band: population attributable fraction of smoking over 3.5 years]]
+<p>A PAF is only as good as the model behind it, so check the model first. Here the proportional rates assumption for smoking:</p>
+[[code]]
+estat phtest, detail
+estat phtest, plot(1.smoke)
+[[/code]]
+[[run]]
+wxfig stpaf_phtest
+[[/run]]
+[[res]]
+[[fig stpaf_phtest|Scaled Schoenfeld residuals for smoking.|Scatter of scaled Schoenfeld residuals for smoking against time with a smooth curve]]
+
+<h3 id="ex3">Example 3: Levels and realistic targets</h3>
+<p>A categorical exposure can be divided into its levels, for example to compare the contribution of overweight and obesity. A continuous risk factor can be capped at a treatment target instead of being removed.</p>
+[[run]]
+use cohort, clear
+stset tstop, id(id) failure(event) time0(tstart) exit(time .)
+[[/run]]
+[[code]]
+stcox i.bmicat age i.sex, vce(cluster id)
+stpaf, varlevels(bmicat) horizon(1 2 3)
+
+stcox i.smoke sbp age, vce(cluster id)
+stpaf, cap(sbp=140)
+[[/code]]
+[[res]]
+
+<h3 id="ex4">Example 4: Several risk factors together</h3>
+<p>The PAFs of single risk factors don't add up to their joint PAF, because the same event can be prevented in more than one way. <code>combined()</code> gives each factor its average share (the Shapley value), and these shares add up. Parentheses group variables into one factor; here the two diabetes indicators belong together.</p>
+[[run]]
+use cohort, clear
+stset tstop, id(id) failure(event) time0(tstart) exit(time .)
+[[/run]]
+[[code]]
+stcox i.smoke##c.sbp diab1 diab2 age, vce(cluster id)
+stpaf, combined(set(smoke=0) cap(sbp=120) (eliminate(diab1 diab2))) horizon(1 2 3)
+[[/code]]
+[[res]]
+
+<h3 id="ex5">Example 5: Recurrent events with death as a competing event</h3>
+<p>This continues <a href="ghoshlin.html#ex2">Example 2 of <code>ghoshlin</code></a>.</p>
+[[code]]
+sysuse ghoshlin_example, clear
+stset fup_days, id(ID) failure(events == 1, 2, 3) exit(time .)
+ghoshlin, failure("inlist(events,1,3)") competing("inlist(events,1,2)") ///
+    keep(age sex diabetes) frame(transformed, replace)
+frame change transformed
+stcox c.age i.sex i.diabetes, vce(cluster ID) breslow
+stpaf, eliminate(diabetes) horizon(365 730)
+[[/code]]
+[[out]]
+Population attributable fraction after stcox          Clusters     =       961
+Estimand: 1 - E[cf. events] / E[observed events]      Failures     =       814
+Counterfactual: diabetes=0                            Event times  =       586
+Weights: [pweight = weight_c]   (failures are weighted counts)
+Std. err. from the influence function, clustered on ID (e(clustvar))
+
+------------------------------------------------------------------------------------
+    Scenario |  Horizon    PAF      Std.Err.   [95% Conf. Interval]    E[obs]    E[cf]
+-------------+----------------------------------------------------------------------
+  diabetes=0 |      365   -0.0189    0.0191    [-0.0569, 0.0178]        353.0    359.7
+  diabetes=0 |      730   -0.0184    0.0186    [-0.0555, 0.0174]        553.0    563.2
+------------------------------------------------------------------------------------
+CI is computed on the log(1-PAF) scale and back-transformed.
+[[/out]]
+<p>In these data diabetes was not associated with more events (rate ratio 0.86, 95% CI 0.63 to 1.17), so the PAF is close to zero and its confidence interval includes zero.</p>
+
+<h2 id="know">Good to know</h2>
+<ul>
+  <li>A PAF is causal only if the model is correct and there is no unmeasured confounding.</li>
+  <li>Variables derived from the exposure, such as pack-years, are not recalculated. Change every variable that carries the exposure.</li>
+  <li>After <code>mi estimate: stcox</code>, the results are combined by Rubin's rules.</li>
+</ul>
+
+@@ORIGIN@@
+
+<p class="back"><a href="../packages.html">← Stata packages</a></p>

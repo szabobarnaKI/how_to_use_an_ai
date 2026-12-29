@@ -1,0 +1,29 @@
+------------------------------------------------------------------------------
+assumptiontest: stcox  (stcox)
+  Estimation sample: 48 observations;  alpha = 0.05;  influence: ld;  linearity: rcs
+  Plain continuous: age  Categorical: drug
+------------------------------------------------------------------------------
+  [VIOLATED] = critical assumption rejected (stops execution unless -continue-)
+  [FLAG] = non-critical test rejected;  [NOT TESTABLE] = cannot be tested on the data
+------------------------------------------------------------------------------
+  Model structure: ties=breslow
+
+  [OK] Proportional hazards for 1.drug (Schoenfeld residuals)
+      chi2(1) = 0.002  p = 0.960  (critical)
+  [OK] Proportional hazards for age (Schoenfeld residuals)
+      chi2(1) = 0.420  p = 0.517  (critical)
+  [OK] Proportional hazards, global test (Schoenfeld residuals)
+      chi2(2) = 0.430  p = 0.806  (critical)
+  [OK] Linearity of the log-hazard in age (restricted cubic spline, 3 knots; Wald test of the non-linear term)
+      chi2(1) = 0.512  p = 0.474  (critical)
+  [OK] Calibration of observed vs expected events across 9 risk groups (Gronnesby-Borgan type)
+      chi2(8) = 5.882  p = 0.660  (non-critical)
+  [OK] Influential observations: no likelihood displacement > 1.39
+      max LD = 0.172  (non-critical)
+  [NOT TESTABLE] Censoring is non-informative (independent of the event process)
+  [NOT TESTABLE] Independence of observations (no unmodelled clustering)
+  [NOT TESTABLE] No important omitted covariates; correct time scale and handling of ties (breslow)
+------------------------------------------------------------------------------
+Summary:  0 critical violation(s), 0 flag(s), 3 not testable, 0 not run
+  Estimation results and e(sample) restored; postestimation commands can be used.
+------------------------------------------------------------------------------

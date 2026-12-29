@@ -1,0 +1,1 @@
+Create a Stata/Mata command that calculates population attributable fraction of potentially time-varying covariates in observational and randomized trials, after fitting Cox and LWYY models. The command has to provide accurate confidence intervals, preferably time-efficiently.

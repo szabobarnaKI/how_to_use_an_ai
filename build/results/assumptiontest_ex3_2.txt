@@ -1,0 +1,42 @@
+------------------------------------------------------------------------------
+assumptiontest: stcox  (stcox)
+  Estimation sample: 2000 observations;  alpha = 0.05;  influence: ld;  linearity: rcs
+  Plain continuous: (none)  Categorical: treat sex
+  Spline group 1: agesp1 agesp2 agesp3 (base first)
+------------------------------------------------------------------------------
+  [VIOLATED] = critical assumption rejected (stops execution unless -continue-)
+  [FLAG] = non-critical test rejected;  [NOT TESTABLE] = cannot be tested on the data
+------------------------------------------------------------------------------
+  Model structure: ties=none
+
+  [INFO] Spline agesp1: joint Wald test of the non-linear terms (linearity is not assumed here)
+      chi2(2) = 191.865  p = <0.001
+  [NOT TESTABLE] Spline agesp1 adequately captures the functional form (knot number/placement)
+  [VIOLATED] Proportional hazards for 1.treat (Schoenfeld residuals)
+      chi2(1) = 26.576  p = <0.001  (critical)
+  [OK] Proportional hazards for agesp1 (Schoenfeld residuals)
+      chi2(1) = 0.853  p = 0.356  (critical)
+  [OK] Proportional hazards for agesp2 (Schoenfeld residuals)
+      chi2(1) = 0.904  p = 0.342  (critical)
+  [OK] Proportional hazards for agesp3 (Schoenfeld residuals)
+      chi2(1) = 0.771  p = 0.380  (critical)
+  [OK] Proportional hazards for 1.sex (Schoenfeld residuals)
+      chi2(1) = 0.148  p = 0.701  (critical)
+  [VIOLATED] Proportional hazards, global test (Schoenfeld residuals)
+      chi2(5) = 27.912  p = <0.001  (critical)
+      graph saved: C:/projects/graphs/ph_1_treat.png
+      (a flat smooth = proportional hazards; a clear trend over time = violation)
+  (no non-binary plain continuous covariates: linearity not tested)
+  [OK] Calibration of observed vs expected events across 10 risk groups (Gronnesby-Borgan type)
+      chi2(9) = 3.890  p = 0.919  (non-critical)
+  [OK] Influential observations: no likelihood displacement > 4.35
+      max LD = 0.072  (non-critical)
+  [NOT TESTABLE] Censoring is non-informative (independent of the event process)
+  [NOT TESTABLE] Independence of observations (no unmodelled clustering)
+  [NOT TESTABLE] No important omitted covariates; correct time scale and handling of ties (none)
+------------------------------------------------------------------------------
+Summary:  2 critical violation(s), 0 flag(s), 4 not testable, 0 not run
+  Critical violations: ph_1_treat ph_global
+  Estimation results and e(sample) restored; postestimation commands can be used.
+------------------------------------------------------------------------------
+  (option continue specified: execution continues despite violated assumptions)

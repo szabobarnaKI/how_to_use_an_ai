@@ -1,0 +1,25 @@
+Cox regression with Breslow method for ties, EM estimation
+Gamma shared frailty                                Number of obs     = 31,660
+Group variable: newid                               Number of groups  = 19,220
+                                                    Obs per group:   
+No. of subjects =     19,220                                      min =      1
+No. of failures =     12,440                                      avg =    1.6
+Time at risk    = 19,876,940                                      max =     27
+                                                    Wald chi2(3)      =      .
+Log likelihood = -112664.31                         Prob > chi2       =      .
+
+------------------------------------------------------------------------------
+          _t | Haz. ratio   (no standard errors: vce(none))
+-------------+----------------------------------------------------------------
+         age |  1.0308218
+      0b.sex |          1  (base)
+       1.sex |  1.3132163
+ 0b.diabetes |          1  (base)
+  1.diabetes |  1.0768092
+-------------+----------------------------------------------------------------
+       theta |   3.689069           
+------------------------------------------------------------------------------
+
+Note: No standard errors computed (vce(none)).
+
+   1:     21.47 /        1 =      21.4670

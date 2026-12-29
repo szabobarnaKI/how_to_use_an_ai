@@ -1,0 +1,125 @@
+<h1>power_lwyy</h1>
+<p class="lede">Computes the sample size, number of events, power or detectable rate ratio of a trial with recurrent events that is analysed with the Lin-Wei-Yang-Ying (LWYY) model.</p>
+@@PKBOX@@
+
+<h2 id="why">Why this command</h2>
+<p>Counting all hospitalizations instead of only the first uses more of the information in a trial. But two hospitalizations of the same patient carry less information than one each in two patients, because some patients simply have a higher rate than others. A calculation that ignores this gives a trial that is too small.</p>
+<p>The correction is called the inflation factor: how many more events are needed because patients differ. It depends on two numbers, the variance of the patients' rates (theta) and the average number of events per patient. <code>power_lwyy</code> computes it from values that you give, or estimates both from an earlier trial. It also handles noninferiority, unequal allocation, dropout, accrual, planned covariates, and re-estimation of the sample size from pooled interim data.</p>
+
+<h2 id="syntax">Syntax</h2>
+[[code]]
+power_lwyy, rratio(#) [power(#) options]                sample size and events
+power_lwyy, rratio(#) n(#) | events(#) [options]        power
+power_lwyy, n(#) | events(#) [power(#) options]         detectable rate ratio
+power lwyy, theta(numlist) cumhaz(numlist) [rratio(numlist) n(numlist) options]
+[[/code]]
+<p>The last form, with a space, works inside Stata's <code>power</code> and gives tables and graphs over several values.</p>
+<table class="opts">
+  <thead><tr><th>Option</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>theta(#)</code></td><td>variance of the frailty; 0 means that all patients have the same rate</td></tr>
+    <tr><td><code>cumhaz(#)</code></td><td>expected number of events per control patient during follow-up</td></tr>
+    <tr><td><code>rate()</code>, <code>followup()</code>, <code>accrual()</code></td><td>describe the trial by its event rate and timing, instead of <code>cumhaz()</code></td></tr>
+    <tr><td><code>pooled</code>, <code>control</code></td><td>estimate from <code>stset</code> data with both arms, or with control patients only</td></tr>
+    <tr><td><code>rratio(#)</code></td><td>assumed true rate ratio</td></tr>
+    <tr><td><code>margin(#)</code></td><td>noninferiority margin</td></tr>
+    <tr><td><code>power(#)</code>, <code>alpha(#)</code></td><td>defaults 0.8 and 0.05 (two-sided)</td></tr>
+  </tbody>
+</table>
+
+<h2 id="examples">Examples</h2>
+<h3 id="ex1">Example 1: Sample size from given values</h3>
+<p>Control patients are expected to have 2.5 events on average, theta is 0.5, and the treatment should reduce the rate by 20%.</p>
+[[code]]
+power_lwyy, theta(0.5) cumhaz(2.5) rratio(0.8)
+[[/code]]
+[[res]]
+
+<h3 id="ex2">Example 2: What if the assumptions are different?</h3>
+<p>Theta and the rate ratio are uncertain when a trial is planned, so look at several values.</p>
+[[code]]
+power lwyy, theta(0 0.5) cumhaz(2.5) rratio(0.7 0.8)
+[[/code]]
+[[out]]
+Estimated sample sizes for the LWYY model assuming equal follow-up
+Two-sided test of rate ratio = 1
+
+  +-------------------------------------------------------------------------+
+  |   alpha   power       N      N1      N2  rratio   theta  cumhaz    infl |
+  |-------------------------------------------------------------------------|
+  |     .05      .8     120      60      60      .7       0     2.5       1 |
+  |     .05      .8     244     122     122      .7      .5     2.5   2.029 |
+  |     .05      .8     284     142     142      .8       0     2.5       1 |
+  |     .05      .8     600     300     300      .8      .5     2.5   2.111 |
+  +-------------------------------------------------------------------------+
+  +-----------------+
+  |  events  rpower |
+  |-----------------|
+  |     255   .8004 |
+  |     517   .8012 |
+  |     639   .8004 |
+  |    1348   .8007 |
+  +-----------------+
+[[/out]]
+<p>With a rate ratio of 0.8, ignoring the differences between patients (theta = 0) would give 284 patients instead of 600. For a power curve, add <code>graph</code>:</p>
+[[code]]
+power lwyy, theta(0.5) cumhaz(2.5) rratio(0.8) n(200(100)1000) graph
+[[/code]]
+[[run]]
+wxfig power_lwyy_curve
+[[/run]]
+[[fig power_lwyy_curve|Power by total number of patients, for a rate ratio of 0.8 and theta 0.5.|Rising power curve for 200 to 1000 patients]]
+
+<h3 id="ex3">Example 3: Estimate the values from an earlier trial</h3>
+<p>If you have data from a similar trial, <code>stset</code> them with all events and let the command estimate theta and the rate. <code>pooled</code> says that both arms are in the data; the arm doesn't need to be known.</p>
+<details><summary>Show the code for a simulated earlier trial</summary>
+[[code]]
+clear
+set seed 20261228
+set obs 300
+gen long id  = _n
+gen byte arm = mod(id, 2)
+gen double u   = rgamma(1/.7, .7)           // true theta 0.7
+gen double fup = 1.5 + runiform()
+expand 40
+bysort id: gen double t = sum(rexponential(1/(1.2*u*cond(arm, .75, 1))))
+by id: gen double t0 = cond(_n == 1, 0, t[_n-1])
+keep if t0 < fup
+gen byte d = t < fup
+replace t = min(t, fup)
+save earlier, replace
+[[/code]]
+</details>
+[[code]]
+use earlier, clear
+stset t, id(id) failure(d) time0(t0) exit(time .)
+power_lwyy, pooled rratio(0.7) frailty(moments)
+[[/code]]
+[[res]]
+<p>The confidence intervals show how uncertain the sample size is because it is estimated from another trial. By default theta is estimated with <a href="stcoxem.html"><code>stcoxem</code></a>, which is installed separately; <code>frailty(moments)</code> works without it.</p>
+
+<h3 id="ex4">Example 4: Noninferiority</h3>
+<p>The margin is 1.25, and the treatments are assumed to be equally good.</p>
+[[code]]
+power_lwyy, theta(0.5) cumhaz(2.5) rratio(1) margin(1.25)
+power_lwyy, theta(0.5) cumhaz(2.5) rratio(1) margin(1.25) n(500)
+[[/code]]
+[[res 2]]
+<p>The first line gives the sample size, the second the power with 500 patients. Never give the margin as <code>rratio()</code>.</p>
+
+<h3 id="ex5">Example 5: Re-estimate the sample size during the trial</h3>
+<p>Theta is often a guess at the planning stage. At an interim look it can be estimated from the pooled, still blinded data, while the planned follow-up is kept.</p>
+[[code]]
+use earlier, clear
+stset t, id(id) failure(d) time0(t0) exit(time .)
+power_lwyy, rate(1) accrual(1) followup(2) rratio(0.8)
+[[/code]]
+[[res]]
+
+<h2 id="know">Good to know</h2>
+<ul>
+  <li><code>cumhaz()</code> alone assumes that everyone is followed equally long. If follow-up varies, use <code>rate()</code>, <code>followup()</code> and <code>accrual()</code>, or the trial will be too small.</li>
+  <li>Death is treated as censoring that is unrelated to the event rate.</li>
+  <li>The formulas are approximations for large samples. Check a small trial by simulation.</li>
+</ul>
+<p class="back"><a href="../packages.html">← Stata packages</a></p>
