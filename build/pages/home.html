@@ -1,11 +1,17 @@
-<h1>Working with AI on research code</h1>
-<p class="lede">Notes from one researcher to another on using AI assistants for analysis plans, statistical code and its testing, written for people who are just starting out as well as for experienced users.</p>
+<h1>AI in research coding, and the Stata packages that came out of it</h1>
+<p class="lede">I am Barna Szabó-Söderberg, a medical doctor who does research in heart failure. I am not a software engineer. This website is where I share two things with other researchers.</p>
 
-<ul class="links">
-  <li><a href="principles.html"><strong>Principles</strong></a> – what AI is useful for in research, the ground rules I keep, and eight principles for a workflow that keeps conversations short and code tested. They don't depend on the AI or the programming language.</li>
-  <li><a href="coordinator.html"><strong>A main chat with threads</strong></a> – how I organise the work when the AI tool has a main chat that is restarted automatically and hands jobs to sub-conversations: a countable context gauge, short handoff files, and standing rules to copy.</li>
-  <li><a href="stata.html"><strong>Stata in practice</strong></a> – how I apply the principles when I develop Stata commands: a private repository, the <code>ghpull</code>, <code>ghlog</code> and <code>ghrun</code> commands, test do-files built with <code>awtest</code>, <code>ntfy</code> and <code>alarm</code> notifications, validation, <a href="stata/mutation.html">mutation testing</a>, a knowledge base and publishing.</li>
-  <li><a href="ai-setup.html"><strong>AI setup text</strong></a> – standing instructions you can paste into any AI assistant to set up the same way of working, with add-ons for a main chat with threads and for Stata.</li>
-</ul>
+<div class="doors">
+  <a href="ai-workflow.html"><strong>AI workflow</strong>How an AI assistant can be part of a coding process when IT restrictions apply and the AI's context has to be used sparingly.</a>
+  <a href="packages.html"><strong>Stata packages</strong>Commands for survival analysis, clinical trials, model checking and reporting, developed or improved with AI.</a>
+</div>
 
-<p>If you are just starting with research, statistics or coding, you are the reader I had in mind. I explain the terms as I go, and there is a <a href="glossary.html">glossary</a> of the terms used. If you are experienced, skip to whatever looks useful.</p>
+<h2 id="workflow">Coding with an AI under restrictions</h2>
+<p>Many guides assume that the AI can run your code on your computer. In hospitals and universities it often can't: installing software needs an administrator, sensitive data must stay where they are, and code has to be started by a person. A second limit is the AI's context, the amount of text it can keep in view. Long conversations with pasted code and logs fill it up, and the answers get worse.</p>
+<p>The <a href="ai-workflow.html">AI workflow</a> pages describe how I work within both limits: a private repository as a shared mailbox, tests that report back by themselves, short handoff notes, and a knowledge base that the AI reads before it writes code. The principles apply to any AI and any language. The worked example is Stata.</p>
+
+<h2 id="packages">Packages for medical research</h2>
+<p>I used this workflow to develop new Stata commands and to improve some that I had written before. They address problems that are common in medical research: death as a competing event for repeated hospitalizations, frailty models that take hours on registry data, patients who stop the study drug, or a flowchart that has to be redrawn when the numbers change.</p>
+<p>The <a href="packages.html">Stata packages</a> pages explain why each package exists, give its syntax, and go through examples from the simplest call to the more advanced features.</p>
+
+<p>Comments and corrections are welcome on the <a href="feedback.html">feedback page</a>.</p>

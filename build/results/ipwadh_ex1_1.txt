@@ -1,0 +1,27 @@
+ipwadh: on-treatment (per-protocol) analysis, weights for non-adherence + censoring by death ltfu
+  8,830     episodes, 689      adherence changes, 453,489   pieces after the exact split
+
+ipwadh_eval: 453,489   pieces;  weight _ipw_psw at piece end, adherent pieces: 451,652   (    1,738 person-time)
+  weight, person-time weighted:  mean 0.999  p1 0.5354  p50 0.981  p99  1.69  max   3.13
+  effective sample size 96.9% (smallest by arm 96.7%)
+  truncated at p1/p99 (bounds 0.5354,  1.69; 2.00% of the person-time at the bounds):  _ipw_pswt, ESS 97.4%
+
+(sum of wgt is 449,824.124209388)
+
+Cox regression with no ties
+
+No. of subjects =    449,824                           Number of obs = 451,652
+No. of failures =        824
+Time at risk    = 1,733.8665
+                                                       Wald chi2(3)  =   55.85
+Log pseudolikelihood = -5087.6117                      Prob > chi2   =  0.0000
+
+                                   (Std. err. adjusted for 800 clusters in id)
+------------------------------------------------------------------------------
+             |               Robust
+          _t | Haz. ratio   std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+       1.arm |   1.913325   .1714215     7.24   0.000     1.605191    2.280609
+         age |   1.007538   .0040167     1.88   0.060     .9996963    1.015442
+      1.male |    .963032   .0843912    -0.43   0.667     .8110533    1.143489
+------------------------------------------------------------------------------

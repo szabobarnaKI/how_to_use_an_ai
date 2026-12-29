@@ -1,0 +1,10 @@
+Noninferiority test after stcox                  Treatment: treat (1 vs 0)
+Criteria: absolute margin only
+One-sided alpha = 0.0250
+------------------------------------------------------------------------------
+Criterion                 Estimate  [95.0% CI]        Margin       z  p (1-s)
+------------------------------------------------------------------------------
+Risk diff. at t=1.5         0.0588  -0.0221  0.1398   0.1000  -0.997   0.1594
+------------------------------------------------------------------------------
+Standardised risk at t=1.5:  control 0.3984   experimental 0.4573
+ noninferiority not demonstrated

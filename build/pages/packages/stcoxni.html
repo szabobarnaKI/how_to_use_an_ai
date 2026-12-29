@@ -1,0 +1,165 @@
+<h1>stcoxni</h1>
+<p class="lede">Tests noninferiority after <code>stcox</code>, with a relative margin, an absolute margin, or both.</p>
+@@PKBOX@@
+
+<h2 id="why">Why this command</h2>
+<p>When a new treatment is simpler, cheaper or safer, it may be enough to show that it is not unacceptably worse than the standard one. The largest acceptable difference, the margin, is fixed in the protocol.</p>
+<p>A hazard ratio margin alone can be misleading. If the risk in the control group turns out lower than expected, a hazard ratio of 1.3 corresponds to a very small absolute difference; if it is higher, the difference may be too large to accept. Many trials therefore state a margin for the risk difference at a certain time, sometimes together with a relative one.</p>
+<p>After <code>stcox</code>, the hazard ratio can be compared with its margin by hand. The adjusted risk difference with a correct standard error can't. <code>stcoxni</code> computes both from the same model and gives one conclusion.</p>
+
+<h2 id="syntax">Syntax</h2>
+[[code]]
+stcoxni, treat(varname) [hrmargin(#) | rrmargin(#)] [rdmargin(#)] [time(#) alpha(#)]
+[[/code]]
+<table class="opts">
+  <thead><tr><th>Option</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>treat()</code></td><td>treatment variable in the model: 1 experimental, 0 control</td></tr>
+    <tr><td><code>hrmargin(#)</code></td><td>margin for the hazard ratio, above 1</td></tr>
+    <tr><td><code>rrmargin(#)</code></td><td>margin for the risk ratio at <code>time()</code>, above 1</td></tr>
+    <tr><td><code>rdmargin(#)</code></td><td>margin for the risk difference at <code>time()</code>, e.g. 0.03 for 3 percentage points</td></tr>
+    <tr><td><code>time(#)</code></td><td>time point for the risks, in the units of <code>stset</code></td></tr>
+    <tr><td><code>alpha(#)</code></td><td>one-sided significance level; default 0.025</td></tr>
+  </tbody>
+</table>
+<p>Give at least one margin. With two margins, noninferiority is concluded only if both are met, and no adjustment for multiple testing is needed.</p>
+
+<h2 id="examples">Examples</h2>
+<p>The data are a small simulated trial with 396 patients from the package repository.</p>
+[[code]]
+import delimited using ///
+    "https://raw.githubusercontent.com/szabobarnaKI/stcoxni/main/sim.csv", clear asdouble
+stset t, failure(d) time0(t0)
+stcox treat age, strata(strat) breslow nohr
+[[/code]]
+
+<h3 id="ex1">Example 1: Hazard ratio margin</h3>
+[[run]]
+import delimited using "https://raw.githubusercontent.com/szabobarnaKI/stcoxni/main/sim.csv", clear asdouble
+stset t, failure(d) time0(t0)
+stcox treat age, strata(strat) breslow nohr
+[[/run]]
+[[code]]
+stcoxni, treat(treat) hrmargin(1.5)
+[[/code]]
+[[res]]
+<p>Noninferiority is shown if the upper confidence limit of the hazard ratio is below 1.5. No time point is needed.</p>
+
+<h3 id="ex2">Example 2: Risk difference margin</h3>
+[[run]]
+import delimited using "https://raw.githubusercontent.com/szabobarnaKI/stcoxni/main/sim.csv", clear asdouble
+stset t, failure(d) time0(t0)
+stcox treat age, strata(strat) breslow nohr
+[[/run]]
+[[code]]
+stcoxni, treat(treat) time(1.5) rdmargin(0.10)
+[[/code]]
+[[res]]
+<p>The model gives every patient two predicted risks at 1.5 years, one with each treatment. The difference between the averages is the risk difference, standardised to the covariates of the trial.</p>
+<p>The stored results are enough for the usual figure with the confidence interval and the margin:</p>
+[[code]]
+local rd = r(rd)
+local lb = r(rd_lb)
+local ub = r(rd_ub)
+twoway (pci 1 `lb' 1 `ub', lwidth(thick)) (scatteri 1 `rd', msize(vlarge)), ///
+    xline(0, lpattern(solid)) xline(0.10, lpattern(dash)) yscale(range(0 2) off) ylabel(, nogrid) legend(off) ///
+    xtitle("Risk difference at 1.5 years (dashed line: margin)") ysize(2) xsize(5)
+[[/code]]
+[[run]]
+wxfig stcoxni_margin
+[[/run]]
+[[fig stcoxni_margin|The confidence interval crosses the margin, so noninferiority is not shown.|Risk difference with a horizontal confidence interval, a solid line at zero and a dashed line at the margin 0.10]]
+
+<h3 id="ex3">Example 3: Both margins</h3>
+[[run]]
+import delimited using "https://raw.githubusercontent.com/szabobarnaKI/stcoxni/main/sim.csv", clear asdouble
+stset t, failure(d) time0(t0)
+stcox treat age, strata(strat) breslow nohr
+[[/run]]
+[[code]]
+stcoxni, treat(treat) time(1.5) rdmargin(0.10) hrmargin(1.5)
+[[/code]]
+[[out]]
+Noninferiority test after stcox                  Treatment: treat (1 vs 0)
+Criteria: relative and absolute margins (both must be met)
+One-sided alpha = 0.0250
+------------------------------------------------------------------------------
+Criterion                 Estimate  [95.0% CI]        Margin       z  p (1-s)
+------------------------------------------------------------------------------
+Hazard ratio (Cox)          1.2184   0.9240  1.6067   1.5000  -1.473   0.0704
+Risk diff. at t=1.5         0.0588  -0.0221  0.1398   0.1000  -0.997   0.1594
+------------------------------------------------------------------------------
+Standardised risk at t=1.5:  control 0.3984   experimental 0.4573
+Joint p (max of the two) = 0.1594; noninferiority not demonstrated
+[[/out]]
+<p>Both upper limits are above their margins, 1.61 against 1.50 and 14.0 against 10 percentage points. Noninferiority is not demonstrated on either scale.</p>
+
+<h3 id="ex4">Example 4: Is one hazard ratio enough?</h3>
+<p>Both criteria come from a model with proportional hazards. If the hazard ratio changes over time, a single margin is hard to interpret. Check it before you draw conclusions:</p>
+[[run]]
+import delimited using "https://raw.githubusercontent.com/szabobarnaKI/stcoxni/main/sim.csv", clear asdouble
+stset t, failure(d) time0(t0)
+stcox treat age, strata(strat) breslow nohr
+[[/run]]
+[[code]]
+estat phtest, detail
+estat phtest, plot(treat)
+[[/code]]
+[[run]]
+wxfig stcoxni_phtest
+[[/run]]
+[[res]]
+[[fig stcoxni_phtest|Scaled Schoenfeld residuals for the treatment.|Scatter of scaled Schoenfeld residuals for treatment against time with a smooth curve]]
+
+<h3 id="ex5">Example 5: Patients treated at different hospitals</h3>
+<p>The test uses the standard errors of the model. With a cluster-robust variance in <code>stcox</code>, the risk difference is also clustered. This example uses a simulated trial with a variable <code>site</code> and time in days.</p>
+<details><summary>Show the code for the example data</summary>
+[[code]]
+clear
+set seed 20261228
+set obs 1200
+gen long patid = _n
+gen byte treat = mod(_n, 2)
+gen int site   = ceil(30*runiform())
+bysort site (patid): gen double s = .3*rnormal() if _n == 1
+by site: replace s = s[1]
+gen double age  = 65 + 10*rnormal()
+gen byte sex    = runiform() < .4
+gen double time = rexponential(365/(.10*exp(s + .03*(age - 65))))
+gen double cens = 365 + 365*runiform()
+gen byte died   = time < cens
+replace time    = min(time, cens)
+gen double randdate = mdy(1,1,2022) + floor(365*runiform())
+gen double exit     = randdate + time
+format randdate exit %td
+gen double ipw  = exp(.3*rnormal())         // invented weights
+save nitrial, replace
+[[/code]]
+</details>
+[[code]]
+use nitrial, clear
+stset time, failure(died)
+stcox i.treat age, vce(cluster site)
+stcoxni, treat(treat) time(365) rdmargin(0.03) hrmargin(1.25)
+[[/code]]
+[[res]]
+<p>The risk difference meets its margin, but the upper confidence limit of the hazard ratio (1.27) is above 1.25. Both margins must be met, so noninferiority is not demonstrated.</p>
+
+<h3 id="ex6">Example 6: A weighted analysis</h3>
+<p>Probability weights from <code>stset</code>, such as inverse probability weights, are used in all steps. The time scale is years since randomization.</p>
+[[code]]
+use nitrial, clear
+stset exit [pweight = ipw], id(patid) failure(died) origin(randdate) scale(365.25)
+stcox i.treat age i.sex
+stcoxni, treat(treat) time(1) rdmargin(0.03) hrmargin(1.25)
+display r(ni), r(p)
+[[/code]]
+<p><code>r(ni)</code> is 1 if noninferiority is demonstrated and 0 if not (here 0, <em>p</em> = 0.026), which is practical in simulations.</p>
+
+<h2 id="know">Good to know</h2>
+<ul>
+  <li>The command assumes that a higher risk is worse, and the margins must be fixed before the data are seen.</li>
+  <li>A hazard ratio margin and a risk ratio margin with the same number are not equivalent. The protocol should say which one is meant.</li>
+  <li>Noninferiority is usually required in both the intention-to-treat and the per-protocol analysis. For the latter, see <a href="ipwadh.html"><code>ipwadh</code></a>.</li>
+</ul>
+<p class="back"><a href="../packages.html">← Stata packages</a></p>

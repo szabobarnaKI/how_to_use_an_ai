@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stpaf – Stata packages</title>
+<meta name="description" content="Population attributable fractions after stcox, with time-varying risk factors.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Code+Pro&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffffff; --nav:#f8f9fa; --text:#343a40; --muted:#6c757d; --line:#dee2e6;
+  --accent:#2780e3; --accent-soft:#eef5fd; --warn:#b35c00; --warn-soft:#fff6ec;
+  --code-bg:#f6f8fa; --code-text:#24292f; --nav-h:56px; --sub-h:44px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#1b1e22; --nav:#212529; --text:#e3e5e8; --muted:#a1a9b1; --line:#343a40;
+    --accent:#6eb0f5; --accent-soft:#1d2a38; --warn:#f0b46a; --warn-soft:#2c2417;
+    --code-bg:#24282d; --code-text:#e2e4e6;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav-h) + var(--sub-h) + 16px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 "Source Sans 3","Segoe UI",Roboto,Arial,sans-serif}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+code,pre{font-family:"Source Code Pro",Consolas,Menlo,monospace;font-size:.86em}
+code{color:#9a1b4b}
+@media (prefers-color-scheme: dark){code{color:#ff9db5}}
+pre{background:var(--code-bg);color:var(--code-text);padding:.9em 1.1em;border-radius:4px;overflow-x:auto;line-height:1.5;margin:0}
+pre code{font-size:1em;color:inherit}
+.codewrap{position:relative;margin:.8em 0 1.2em}
+.btn{position:absolute;top:.4em;right:.4em;font:600 .72rem "Source Sans 3",Arial,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:4px;padding:.15em .55em;cursor:pointer;opacity:0;transition:opacity .15s}
+.codewrap:hover .btn,.btn:focus{opacity:.85}
+@media (hover:none){.btn{opacity:.85}.codewrap pre{padding-top:2em}}
+.btn:hover{opacity:1;color:var(--accent);border-color:var(--accent)}
+/* top bar */
+.topnav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);background:var(--nav);border-bottom:1px solid var(--line);z-index:10;display:flex;align-items:center;gap:2rem;padding:0 1.6rem}
+.brand{font-weight:600;font-size:1.15rem;color:var(--text);white-space:nowrap}
+.brand:hover{text-decoration:none;color:var(--accent)}
+.topnav ul{list-style:none;display:flex;gap:1.4rem;margin:0;padding:0}
+.topnav ul a{color:var(--muted);font-size:.95rem}
+.topnav ul a:hover,.topnav ul a.active{color:var(--text);text-decoration:none}
+.topnav ul a.active{font-weight:600}
+/* second bar: the pages of a section */
+.subnav{position:fixed;top:var(--nav-h);left:0;right:0;height:var(--sub-h);background:var(--bg);border-bottom:1px solid var(--line);z-index:9;overflow-x:auto;scrollbar-width:none}
+.subnav::-webkit-scrollbar{display:none}
+.subnav ul{list-style:none;display:flex;gap:.3rem;margin:0;padding:0 1.1rem;height:100%;align-items:center}
+.subnav a{display:block;white-space:nowrap;color:var(--muted);font-size:.9rem;padding:.3rem .55rem;border-radius:4px}
+.subnav a:hover{color:var(--accent);text-decoration:none}
+.subnav a.active{color:var(--accent);background:var(--accent-soft);font-weight:600}
+.layout.has-sub{padding-top:calc(var(--nav-h) + var(--sub-h))}
+/* page + "On this page" */
+.layout{display:grid;grid-template-columns:minmax(0,800px) 220px;justify-content:center;gap:3rem;padding:var(--nav-h) 1.5rem 0}
+main{padding:2rem 0 4rem;min-width:0}
+.toc-right{position:sticky;top:var(--nav-h);align-self:start;max-height:calc(100vh - var(--nav-h));overflow:auto;padding:2.2rem 0 1rem;font-size:.85rem}
+.has-sub .toc-right{top:calc(var(--nav-h) + var(--sub-h));max-height:calc(100vh - var(--nav-h) - var(--sub-h))}
+.toc-right p{font-weight:600;margin:0 0 .5rem}
+.toc-right ul{list-style:none;margin:0;padding:0;border-left:1px solid var(--line)}
+.toc-right a{display:block;color:var(--muted);padding:.15rem .8rem;margin-left:-1px;border-left:2px solid transparent;line-height:1.35}
+.toc-right a.sub{padding-left:1.6rem}
+.toc-right a:hover{color:var(--accent);text-decoration:none}
+.toc-right a.active{color:var(--accent);border-left-color:var(--accent)}
+.toc-right.empty{visibility:hidden}
+h1{font-size:2.1rem;line-height:1.2;margin:.4rem 0 .6rem;font-weight:600}
+.lede{font-size:1.08rem;color:var(--muted);margin:0 0 2rem}
+h2{font-size:1.6rem;margin:2.4rem 0 .7rem;font-weight:600;padding-bottom:.25rem;border-bottom:1px solid var(--line)}
+h3{font-size:1.25rem;margin:1.8rem 0 .5rem;font-weight:600}
+h4{font-size:1.05rem;margin:1.4rem 0 .4rem;font-weight:600}
+main ul,main ol{padding-left:1.5rem}
+main li{margin:.25em 0}
+ul.links{padding-left:1.3rem}
+ul.links li{margin:.35em 0}
+/* package pages: Stata output, figures, option tables */
+pre.out{background:none;border:1px solid var(--line);font-size:.76em;line-height:1.35;margin:-.4em 0 1.3em}
+main figure img{display:block;max-width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:4px}
+.pending{border:1px dashed var(--line);border-radius:4px;padding:.7em 1em;font-size:.9em;opacity:.8}
+blockquote.origin{white-space:pre-wrap;border-left:4px solid var(--accent);margin:1em 0;padding:.4em 1.1em}
+main figure img.narrow{max-width:260px}
+table.opts td:first-child{width:36%}
+table.opts code{overflow-wrap:anywhere}
+.doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.2rem;margin:1.8rem 0}
+.doors a{display:block;border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:4px;padding:1rem 1.2rem 1.1rem;color:var(--text)}
+.doors a:hover{text-decoration:none;border-color:var(--accent)}
+.doors strong{display:block;font-size:1.25rem;font-weight:600;color:var(--accent);margin-bottom:.3rem}
+/* callouts and quiet notes */
+details.ai{border:1px solid var(--line);border-radius:4px;padding:.6em 1.1em;margin:1.2em 0;background:var(--nav)}
+details.ai>summary{cursor:pointer;font-weight:700}
+details.ai[open]>summary{margin-bottom:.6em}
+details.ai h4{margin:1.1em 0 .4em}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);padding:.75em 1.1em;border-radius:0 4px 4px 0;margin:1.2em 0}
+.callout.warn{border-color:var(--warn);background:var(--warn-soft)}
+.callout .label{display:block;font-weight:700;margin-bottom:.25em}
+.callout.warn .label{color:var(--warn)}
+.callout p:last-child,.callout ul:last-child,.callout .codewrap:last-child{margin-bottom:0}
+.callout p:first-of-type{margin-top:0}
+.callout pre{background:var(--bg)}
+.note{color:var(--muted);font-style:italic}
+table{border-collapse:collapse;width:100%;font-size:.92rem;margin:1em 0 1.4em;line-height:1.45}
+th,td{border-bottom:1px solid var(--line);padding:.5em .6em;text-align:left;vertical-align:top}
+th{font-weight:600;border-bottom-width:2px}
+.tablewrap{overflow-x:auto}
+figure{margin:1.6em 0}
+figcaption{font-size:.88rem;color:var(--muted);margin-top:.4em}
+svg text{font-family:"Source Sans 3","Segoe UI",Arial,sans-serif}
+dl.gloss dt{font-weight:700;margin-top:.8em}
+dl.gloss dd{margin:.1em 0 0 0}
+.back{margin-top:2.5rem}
+footer{border-top:1px solid var(--line);margin-top:3.5rem;padding-top:1rem;font-size:.86rem;color:var(--muted)}
+@media (max-width:1100px){.layout{grid-template-columns:minmax(0,800px)}.toc-right{display:none}}
+@media (max-width:760px){
+  .topnav{gap:1rem;padding:0 1rem;overflow-x:auto}.topnav ul{gap:1rem}.topnav ul a{font-size:.88rem}
+  .layout{padding:var(--nav-h) 1.1rem 0} .subnav ul{padding:0 .6rem} main{padding-top:1.4rem} h1{font-size:1.7rem}
+}
+.topnav ul a{white-space:nowrap}
+@media (max-width:600px){
+  :root{--nav-h:80px}
+  .topnav{flex-direction:column;align-items:flex-start;justify-content:center;gap:.25rem}
+  .brand{font-size:1.05rem}
+}
+@media print{.topnav,.subnav,.toc-right,.btn{display:none}.layout{display:block;padding:0}main{padding:0}}
+/* feedback form */
+.fbform{display:grid;gap:.35rem;max-width:560px;margin:1rem 0 1.5rem}
+.fbform label{font-weight:600;margin-top:.6rem}
+.fbform input[type=text],.fbform input[type=email],.fbform textarea{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:.45em .6em;width:100%}
+.fbform textarea{resize:vertical;min-height:9em}
+.fbform input:focus,.fbform textarea:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+.fbform .hp{display:none}
+.fbform .send{justify-self:start;margin-top:.9rem;font:600 .95rem "Source Sans 3",Arial,sans-serif;background:var(--accent);color:#fff;border:0;border-radius:4px;padding:.5em 1.4em;cursor:pointer}
+.fbform .send:hover{filter:brightness(1.08)}
+.fbform .send:disabled{opacity:.55;cursor:default}
+@media (prefers-color-scheme: dark){.fbform .send{color:#10161d}}
+.fbresult{margin:.4rem 0 0;min-height:1.6em}
+.fbresult.ok{color:#2b8a3e}.fbresult.err{color:var(--warn)}
+@media print{.fbform{display:none}}
+</style>
+
+</head>
+<body>
+<nav class="topnav" aria-label="Site">
+  <a class="brand" href="../index.html">Barna Szabó-Söderberg</a>
+  <ul>
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="../ai-workflow.html">AI workflow</a></li>
+    <li><a href="../packages.html" class="active" aria-current="true">Stata packages</a></li>
+    <li><a href="../feedback.html">Feedback</a></li>
+  </ul>
+</nav>
+<nav class="subnav" aria-label="This section">
+  <ul>
+    <li><a href="../packages.html">Overview</a></li>
+    <li><a href="../packages/ghoshlin.html">ghoshlin</a></li>
+    <li><a href="../packages/stcoxem.html">stcoxem</a></li>
+    <li><a href="../packages/stpaf.html" class="active" aria-current="true">stpaf</a></li>
+    <li><a href="../packages/ipwadh.html">ipwadh</a></li>
+    <li><a href="../packages/stcoxni.html">stcoxni</a></li>
+    <li><a href="../packages/power_lwyy.html">power_lwyy</a></li>
+    <li><a href="../packages/assumptiontest.html">assumptiontest</a></li>
+    <li><a href="../packages/stdotplot.html">stdotplot</a></li>
+    <li><a href="../packages/consort.html">consort</a></li>
+    <li><a href="../packages/docx.html">docx</a></li>
+    <li><a href="../packages/dopack.html">dopack</a></li>
+  </ul>
+</nav>
+<div class="layout has-sub" id="top">
+<main>
+<h1>stpaf</h1>
+<p class="lede">Estimates the population attributable fraction (PAF) after <code>stcox</code>: the share of events that would have been avoided if a risk factor had been removed or reduced.</p>
+<div class="callout"><span class="label">Installing</span>
+<div class="codewrap"><pre><code>net install stpaf, from("https://raw.githubusercontent.com/szabobarnaKI/stpaf/main/") replace
+help stpaf</code></pre></div>
+<p>Requires Stata 15 or later. <a href="https://github.com/szabobarnaKI/stpaf">Repository on GitHub</a> · <a href="https://github.com/szabobarnaKI/stpaf/blob/main/stpaf.pdf">Help file (PDF)</a></p>
+</div>
+
+<h2 id="why">Why this command</h2>
+<p>A hazard ratio tells how strong a risk factor is, not how much it matters in the population. A strong but rare risk factor may explain few events, and a weak but common one may explain many. The PAF combines both and answers the question that prevention and health policy ask.</p>
+<p>In cohort and registry studies, the risk factor often changes during follow-up and the outcome often recurs. <code>stpaf</code> was written for this situation. It uses the time-varying covariates of the fitted model and covers both the Cox model and the Lin-Wei-Yang-Ying (LWYY) model for recurrent events. It also handles Ghosh-Lin data from <a href="ghoshlin.html"><code>ghoshlin</code></a>, weights and multiply imputed data.</p>
+
+<h2 id="syntax">Syntax</h2>
+<div class="codewrap"><pre><code>stpaf [if] [in], eliminate(varlist) | set(var=# ...) | cap(var=# ...)  [options]
+stpaf [if] [in], varlevels(varname[=#])  [options]
+stpaf [if] [in], combined(factorlist)  [options]</code></pre></div>
+<table class="opts">
+  <thead><tr><th>Option</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>eliminate()</code></td><td>what if these variables had been 0?</td></tr>
+    <tr><td><code>set()</code></td><td>what if the variable had had this value?</td></tr>
+    <tr><td><code>cap()</code></td><td>what if the variable had never exceeded this value?</td></tr>
+    <tr><td><code>varlevels()</code></td><td>PAF of each level of a categorical exposure; they add up to the joint PAF</td></tr>
+    <tr><td><code>combined()</code></td><td>divides the joint PAF of 2 to 8 risk factors between them</td></tr>
+    <tr><td><code>horizon()</code></td><td>PAF up to these time points; default is the whole follow-up</td></tr>
+    <tr><td><code>each</code></td><td>also report each change on its own</td></tr>
+    <tr><td><code>vce(if | jackknife)</code></td><td>variance; the jackknife is the default with fewer than 100 clusters</td></tr>
+  </tbody>
+</table>
+
+<h2 id="examples">Examples</h2>
+<p>Example 1 and Example 5 use data that you can load. The others use a simulated cohort of 600 people in long format, with the variables <code>id</code>, <code>tstart</code>, <code>tstop</code> (years) and <code>event</code>.</p>
+<details><summary>Show the code for the example data</summary>
+<div class="codewrap"><pre><code>clear
+set seed 20261228
+set obs 600
+gen long id = _n
+gen byte sex   = runiform() &lt; .5
+gen double age = 50 + 20*runiform()
+gen double u   = rgamma(2, .5)              // differences between patients
+gen double r   = runiform()
+gen byte diab1 = r &lt; .08                    // diabetes, tablets
+gen byte diab2 = inrange(r, .08, .2)        // diabetes, insulin
+gen double fup = 1 + 3*runiform()
+expand 8                                    // half-year periods
+bysort id: gen double tstart = (_n - 1)/2
+keep if tstart &lt; fup
+gen double tstop = min(tstart + .5, fup)
+by id: gen byte smoke = runiform() &lt; .35 if _n == 1
+by id: replace smoke = cond(runiform() &lt; .15, 1 - smoke[_n-1], smoke[_n-1]) if _n &gt; 1
+by id: gen double bmi = 27 + 4*rnormal() if _n == 1
+by id: replace bmi = bmi[_n-1] + .5*rnormal() if _n &gt; 1
+gen byte bmicat = irecode(bmi, 25, 30)
+label define bmil 0 "Normal" 1 "Overweight" 2 "Obesity"
+label values bmicat bmil
+gen double sbp = 135 + 15*rnormal()
+gen double rate = .25*u*exp(.6*smoke + .04*(bmi - 27) + .01*(sbp - 135) ///
+    + .5*diab1 + .8*diab2 + .02*(age - 60))
+gen double wait = rexponential(1/rate)
+gen byte event = wait &lt; tstop - tstart
+expand 2 if event, gen(rest)                // time after the event
+replace tstop  = tstart + wait if event &amp; !rest
+replace tstart = tstart + wait if rest
+replace event  = 0 if rest
+sort id tstart
+save cohort, replace</code></pre></div>
+</details>
+
+<h3 id="ex1">Example 1: One event, one baseline covariate</h3>
+<div class="codewrap"><pre><code>webuse drugtr, clear
+stcox i.drug age, breslow
+stpaf, set(drug=0)</code></pre></div>
+<pre class="out" tabindex="0">Population attributable fraction after stcox          Clusters     =        48
+Estimand: 1 - E[cf. events] / E[observed events]      Failures     =        31
+Counterfactual: drug=0                                Event times  =        21
+Std. err. from the cluster jackknife (48 Newton fits, warm start, mean 4.04 iterations), clusters: record (records)
+(the jackknife is the default with fewer than 100 clusters; vce(if) gives the influence function)
+
+------------------------------------------------------------------------------------
+    Scenario |  Horizon    PAF      Std.Err.   [95% Conf. Interval]    E[obs]    E[cf]
+-------------+----------------------------------------------------------------------
+      drug=0 |       33   -3.3039    1.7808    [-8.5736,-0.9348]         31.0     133.4
+------------------------------------------------------------------------------------
+CI is computed on the log(1-PAF) scale and back-transformed, with t(47) quantiles.</pre>
+<p>This asks what would have happened if nobody had received the drug. The drug is protective, so the PAF is negative: there would have been more events.</p>
+
+<h3 id="ex2">Example 2: Recurrent events and a time-varying exposure</h3>
+<p><code>exit(time .)</code> keeps the follow-up after the first event. Smoking may change between the records of a patient.</p>
+<div class="codewrap"><pre><code>use cohort, clear
+stset tstop, id(id) failure(event) time0(tstart) exit(time .)
+stcox i.smoke age bmi, vce(cluster id)
+stpaf, eliminate(smoke) horizon(1 2 3)</code></pre></div>
+<pre class="out" tabindex="0">Population attributable fraction after stcox          Clusters     =       600
+Estimand: 1 - E[cf. events] / E[observed events]      Failures     =       473
+Counterfactual: smoke=0                               Event times  =       473
+Std. err. from the influence function, clustered on id (e(clustvar))
+
+------------------------------------------------------------------------------------
+    Scenario |  Horizon    PAF      Std.Err.   [95% Conf. Interval]    E[obs]    E[cf]
+-------------+----------------------------------------------------------------------
+     smoke=0 |        1    0.1219    0.0354    [ 0.0498, 0.1886]        178.0     156.3
+     smoke=0 |        2    0.1345    0.0383    [ 0.0561, 0.2064]        338.0     292.5
+     smoke=0 |        3    0.1386    0.0392    [ 0.0583, 0.2120]        438.0     377.3
+------------------------------------------------------------------------------------
+CI is computed on the log(1-PAF) scale and back-transformed.</pre>
+<p>The result is the share of events during the first 1, 2 and 3 years that would have been avoided if nobody had smoked at any time.</p>
+<p>The results are stored in <code>r(table)</code>. With more time points they can be drawn as a curve:</p>
+<div class="codewrap"><pre><code>stpaf, eliminate(smoke) horizon(0.25(0.25)3.5)
+matrix T = r(table)
+frame create curve
+frame curve {
+    svmat double T, names(col)
+    twoway (rarea lb ub horizon, color(%30)) (line paf horizon), yline(0) legend(off) ///
+        ytitle("PAF of smoking") xtitle("Years")
+}</code></pre></div>
+<figure><img src="img/stpaf_horizon.png" alt="Line with a shaded confidence band: population attributable fraction of smoking over 3.5 years" loading="lazy">
+<figcaption>PAF of smoking by length of follow-up, with 95% confidence interval.</figcaption></figure>
+<p>A PAF is only as good as the model behind it, so check the model first. Here the proportional rates assumption for smoking:</p>
+<div class="codewrap"><pre><code>estat phtest, detail
+estat phtest, plot(1.smoke)</code></pre></div>
+<pre class="out" tabindex="0">Test of proportional-hazards assumption
+
+Time function: Analysis time
+--------------------------------------------------------
+             |        rho     chi2       df    Prob&gt;chi2
+-------------+------------------------------------------
+    0b.smoke |          .        .        1           .
+     1.smoke |   -0.00637     0.02        1       0.8903
+         age |    0.03170     0.52        1       0.4726
+         bmi |    0.05247     1.71        1       0.1913
+-------------+------------------------------------------
+ Global test |                2.13        3       0.5468
+--------------------------------------------------------
+Note: Robust variance–covariance matrix used.</pre>
+<figure><img src="img/stpaf_phtest.png" alt="Scatter of scaled Schoenfeld residuals for smoking against time with a smooth curve" loading="lazy">
+<figcaption>Scaled Schoenfeld residuals for smoking.</figcaption></figure>
+
+<h3 id="ex3">Example 3: Levels and realistic targets</h3>
+<p>A categorical exposure can be divided into its levels, for example to compare the contribution of overweight and obesity. A continuous risk factor can be capped at a treatment target instead of being removed.</p>
+<div class="codewrap"><pre><code>stcox i.bmicat age i.sex, vce(cluster id)
+stpaf, varlevels(bmicat) horizon(1 2 3)
+
+stcox i.smoke sbp age, vce(cluster id)
+stpaf, cap(sbp=140)</code></pre></div>
+<pre class="out" tabindex="0">Population attributable fraction after stcox          Clusters     =       600
+Estimand: 1 - E[cf. events] / E[observed events]      Failures     =       473
+Counterfactual: sbp&lt;=140                              Event times  =       473
+Std. err. from the influence function, clustered on id (e(clustvar))
+
+------------------------------------------------------------------------------------
+    Scenario |  Horizon    PAF      Std.Err.   [95% Conf. Interval]    E[obs]    E[cf]
+-------------+----------------------------------------------------------------------
+    sbp&lt;=140 |     3.83    0.0288    0.0123    [ 0.0045, 0.0526]        473.0     459.4
+------------------------------------------------------------------------------------
+CI is computed on the log(1-PAF) scale and back-transformed.</pre>
+
+<h3 id="ex4">Example 4: Several risk factors together</h3>
+<p>The PAFs of single risk factors don't add up to their joint PAF, because the same event can be prevented in more than one way. <code>combined()</code> gives each factor its average share (the Shapley value), and these shares add up. Parentheses group variables into one factor; here the two diabetes indicators belong together.</p>
+<div class="codewrap"><pre><code>stcox i.smoke##c.sbp diab1 diab2 age, vce(cluster id)
+stpaf, combined(set(smoke=0) cap(sbp=120) (eliminate(diab1 diab2))) horizon(1 2 3)</code></pre></div>
+<pre class="out" tabindex="0">Population attributable fraction after stcox          Clusters     =       600
+Estimand: 1 - E[cf. events] / E[observed events]      Failures     =       473
+Counterfactual: smoke=0 sbp&lt;=120 diab1=0 diab2=0      Event times  =       473
+Std. err. from the influence function, clustered on id (e(clustvar))
+
+------------------------------------------------------------------------------------
+    Scenario |  Horizon    PAF      Std.Err.   [95% Conf. Interval]    E[obs]    E[cf]
+-------------+----------------------------------------------------------------------
+       joint |        1    0.3472    0.0554    [ 0.2292, 0.4472]        178.0     116.2
+       joint |        2    0.3536    0.0552    [ 0.2358, 0.4533]        338.0     218.5
+       joint |        3    0.3560    0.0552    [ 0.2383, 0.4556]        438.0     282.1
+     Shapley |
+       smoke |        1    0.1099    0.0331    [ 0.0450, 0.1748]        178.0         .
+       smoke |        2    0.1224    0.0367    [ 0.0505, 0.1943]        338.0         .
+       smoke |        3    0.1262    0.0377    [ 0.0523, 0.2001]        438.0         .
+         sbp |        1    0.1173    0.0457    [ 0.0278, 0.2068]        178.0         .
+         sbp |        2    0.1114    0.0428    [ 0.0275, 0.1953]        338.0         .
+         sbp |        3    0.1109    0.0425    [ 0.0275, 0.1943]        438.0         .
+ diab1+diab2 |        1    0.1201    0.0260    [ 0.0690, 0.1711]        178.0         .
+ diab1+diab2 |        2    0.1198    0.0261    [ 0.0688, 0.1709]        338.0         .
+ diab1+diab2 |        3    0.1189    0.0260    [ 0.0681, 0.1698]        438.0         .
+------------------------------------------------------------------------------------
+Shapley PAFs: the extra PAF from also changing the factor, averaged over all 3! orders
+of changing the factors (Eide and Gefeller 1995); they add up to the joint PAF. Their
+CIs are on the PAF scale. The 6 other subset scenarios are in r(table)
+(option subsets displays them).
+Joint and subset rows: CI is computed on the log(1-PAF) scale and back-transformed.</pre>
+
+<h3 id="ex5">Example 5: Recurrent events with death as a competing event</h3>
+<p>This continues <a href="ghoshlin.html#ex2">Example 2 of <code>ghoshlin</code></a>.</p>
+<div class="codewrap"><pre><code>sysuse ghoshlin_example, clear
+stset fup_days, id(ID) failure(events == 1, 2, 3) exit(time .)
+ghoshlin, failure("inlist(events,1,3)") competing("inlist(events,1,2)") ///
+    keep(age sex diabetes) frame(transformed, replace)
+frame change transformed
+stcox c.age i.sex i.diabetes, vce(cluster ID) breslow
+stpaf, eliminate(diabetes) horizon(365 730)</code></pre></div>
+<pre class="out" tabindex="0">Population attributable fraction after stcox          Clusters     =       961
+Estimand: 1 - E[cf. events] / E[observed events]      Failures     =       814
+Counterfactual: diabetes=0                            Event times  =       586
+Weights: [pweight = weight_c]   (failures are weighted counts)
+Std. err. from the influence function, clustered on ID (e(clustvar))
+
+------------------------------------------------------------------------------------
+    Scenario |  Horizon    PAF      Std.Err.   [95% Conf. Interval]    E[obs]    E[cf]
+-------------+----------------------------------------------------------------------
+  diabetes=0 |      365   -0.0189    0.0191    [-0.0569, 0.0178]        353.0    359.7
+  diabetes=0 |      730   -0.0184    0.0186    [-0.0555, 0.0174]        553.0    563.2
+------------------------------------------------------------------------------------
+CI is computed on the log(1-PAF) scale and back-transformed.</pre>
+<p>In these data diabetes was not associated with more events (rate ratio 0.86, 95% CI 0.63 to 1.17), so the PAF is close to zero and its confidence interval includes zero.</p>
+
+<h2 id="know">Good to know</h2>
+<ul>
+  <li>A PAF is causal only if the model is correct and there is no unmeasured confounding.</li>
+  <li>Variables derived from the exposure, such as pack-years, are not recalculated. Change every variable that carries the exposure.</li>
+  <li>After <code>mi estimate: stcox</code>, the results are combined by Rubin's rules.</li>
+</ul>
+
+<h2 id="origin">Developing such a package with my AI workflow is this simple</h2>
+<p>This is how I started the package. These are my own words, unedited. The rest was conversation and testing, as described in <a href="../ai-workflow.html">AI workflow</a>.</p>
+<h3>The project description</h3>
+<blockquote class="origin">Create a Stata/Mata command that calculates population attributable fraction of potentially time-varying covariates in observational and randomized trials, after fitting Cox and LWYY models. The command has to provide accurate confidence intervals, preferably time-efficiently.</blockquote>
+<h3>My first message</h3>
+<blockquote class="origin">Create a Stata command according to the project description.</blockquote>
+
+<p class="back"><a href="../packages.html">← Stata packages</a></p>
+
+<footer>
+  <p>Written by Barna Szabó-Söderberg. <a href="../feedback.html?from=packages/stpaf.html">Send feedback</a><br>
+  This website was created with the help of Claude AI (Opus 5.5 and 5.6, Anthropic).</p>
+  <p>The Stata packages were developed or improved with the help of AI under human supervision; the help file of each package gives the details.</p>
+</footer>
+</main>
+<aside class="toc-right" aria-label="On this page"><p>On this page</p><ul id="otp"></ul></aside>
+</div>
+<script>
+document.querySelectorAll('.codewrap').forEach(function(w){
+  var b=document.createElement('button');b.className='btn';b.type='button';b.textContent='Copy';w.appendChild(b);
+  b.addEventListener('click',function(){
+    var t=w.querySelector('pre').innerText;
+    if(navigator.clipboard){navigator.clipboard.writeText(t).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1500)},function(){})}
+  });
+});
+(function(){
+  var s=document.querySelector('.subnav'),c=s&&s.querySelector('.active');if(c)s.scrollLeft=c.offsetLeft-60;
+})();
+(function(){
+  var hs=[].slice.call(document.querySelectorAll('main h2, main h3')),otp=document.getElementById('otp'),n=0;
+  if(hs.length<2){otp.parentNode.classList.add('empty');return}
+  hs.forEach(function(h){
+    if(!h.id)h.id='s'+(++n);
+    var li=document.createElement('li');
+    li.innerHTML='<a href="#'+h.id+'"'+(h.tagName==='H3'?' class="sub"':'')+'>'+h.textContent+'</a>';
+    otp.appendChild(li);
+  });
+  var links=[].slice.call(otp.querySelectorAll('a'));
+  function spy(){
+    var y=window.scrollY+130,a=0;
+    hs.forEach(function(h,i){if(h.offsetTop<=y)a=i});
+    links.forEach(function(l,i){l.classList.toggle('active',i===a)});
+  }
+  window.addEventListener('scroll',spy,{passive:true});spy();
+})();
+(function(){
+  var f=document.getElementById('fbform');if(!f)return;
+  var r=document.getElementById('fbresult'),b=f.querySelector('.send');
+  try{var m=/[?&]from=([^&]*)/.exec(location.search);document.getElementById('fbpage').value=m?decodeURIComponent(m[1]):''}catch(e){}
+  if(/^YOUR_/.test(f.access_key.value)){r.textContent='The feedback form is not set up yet.';r.className='fbresult err';b.disabled=true;return}
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    if(f.botcheck.checked)return;
+    var d={};new FormData(f).forEach(function(v,k){d[k]=v});
+    b.disabled=true;r.className='fbresult';r.textContent='Sending…';
+    fetch(f.action,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(d)})
+      .then(function(x){return x.json().then(function(j){return {ok:x.ok,j:j}})})
+      .then(function(o){
+        if(o.ok){f.reset();r.className='fbresult ok';r.textContent='Thank you, your message has been sent.'}
+        else{r.className='fbresult err';r.textContent='Sorry, the message could not be sent'+(o.j&&o.j.message?' ('+o.j.message+')':'')+'. Please try again later.'}
+      })
+      .catch(function(){r.className='fbresult err';r.textContent='Sorry, the message could not be sent. Please check your connection and try again.'})
+      .then(function(){b.disabled=false});
+  });
+})();
+</script>
+</body>
+</html>

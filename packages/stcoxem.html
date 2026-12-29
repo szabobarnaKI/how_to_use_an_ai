@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stcoxem – Stata packages</title>
+<meta name="description" content="Cox model with shared gamma frailty, fast enough for large registry data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Code+Pro&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffffff; --nav:#f8f9fa; --text:#343a40; --muted:#6c757d; --line:#dee2e6;
+  --accent:#2780e3; --accent-soft:#eef5fd; --warn:#b35c00; --warn-soft:#fff6ec;
+  --code-bg:#f6f8fa; --code-text:#24292f; --nav-h:56px; --sub-h:44px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#1b1e22; --nav:#212529; --text:#e3e5e8; --muted:#a1a9b1; --line:#343a40;
+    --accent:#6eb0f5; --accent-soft:#1d2a38; --warn:#f0b46a; --warn-soft:#2c2417;
+    --code-bg:#24282d; --code-text:#e2e4e6;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav-h) + var(--sub-h) + 16px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 "Source Sans 3","Segoe UI",Roboto,Arial,sans-serif}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+code,pre{font-family:"Source Code Pro",Consolas,Menlo,monospace;font-size:.86em}
+code{color:#9a1b4b}
+@media (prefers-color-scheme: dark){code{color:#ff9db5}}
+pre{background:var(--code-bg);color:var(--code-text);padding:.9em 1.1em;border-radius:4px;overflow-x:auto;line-height:1.5;margin:0}
+pre code{font-size:1em;color:inherit}
+.codewrap{position:relative;margin:.8em 0 1.2em}
+.btn{position:absolute;top:.4em;right:.4em;font:600 .72rem "Source Sans 3",Arial,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:4px;padding:.15em .55em;cursor:pointer;opacity:0;transition:opacity .15s}
+.codewrap:hover .btn,.btn:focus{opacity:.85}
+@media (hover:none){.btn{opacity:.85}.codewrap pre{padding-top:2em}}
+.btn:hover{opacity:1;color:var(--accent);border-color:var(--accent)}
+/* top bar */
+.topnav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);background:var(--nav);border-bottom:1px solid var(--line);z-index:10;display:flex;align-items:center;gap:2rem;padding:0 1.6rem}
+.brand{font-weight:600;font-size:1.15rem;color:var(--text);white-space:nowrap}
+.brand:hover{text-decoration:none;color:var(--accent)}
+.topnav ul{list-style:none;display:flex;gap:1.4rem;margin:0;padding:0}
+.topnav ul a{color:var(--muted);font-size:.95rem}
+.topnav ul a:hover,.topnav ul a.active{color:var(--text);text-decoration:none}
+.topnav ul a.active{font-weight:600}
+/* second bar: the pages of a section */
+.subnav{position:fixed;top:var(--nav-h);left:0;right:0;height:var(--sub-h);background:var(--bg);border-bottom:1px solid var(--line);z-index:9;overflow-x:auto;scrollbar-width:none}
+.subnav::-webkit-scrollbar{display:none}
+.subnav ul{list-style:none;display:flex;gap:.3rem;margin:0;padding:0 1.1rem;height:100%;align-items:center}
+.subnav a{display:block;white-space:nowrap;color:var(--muted);font-size:.9rem;padding:.3rem .55rem;border-radius:4px}
+.subnav a:hover{color:var(--accent);text-decoration:none}
+.subnav a.active{color:var(--accent);background:var(--accent-soft);font-weight:600}
+.layout.has-sub{padding-top:calc(var(--nav-h) + var(--sub-h))}
+/* page + "On this page" */
+.layout{display:grid;grid-template-columns:minmax(0,800px) 220px;justify-content:center;gap:3rem;padding:var(--nav-h) 1.5rem 0}
+main{padding:2rem 0 4rem;min-width:0}
+.toc-right{position:sticky;top:var(--nav-h);align-self:start;max-height:calc(100vh - var(--nav-h));overflow:auto;padding:2.2rem 0 1rem;font-size:.85rem}
+.has-sub .toc-right{top:calc(var(--nav-h) + var(--sub-h));max-height:calc(100vh - var(--nav-h) - var(--sub-h))}
+.toc-right p{font-weight:600;margin:0 0 .5rem}
+.toc-right ul{list-style:none;margin:0;padding:0;border-left:1px solid var(--line)}
+.toc-right a{display:block;color:var(--muted);padding:.15rem .8rem;margin-left:-1px;border-left:2px solid transparent;line-height:1.35}
+.toc-right a.sub{padding-left:1.6rem}
+.toc-right a:hover{color:var(--accent);text-decoration:none}
+.toc-right a.active{color:var(--accent);border-left-color:var(--accent)}
+.toc-right.empty{visibility:hidden}
+h1{font-size:2.1rem;line-height:1.2;margin:.4rem 0 .6rem;font-weight:600}
+.lede{font-size:1.08rem;color:var(--muted);margin:0 0 2rem}
+h2{font-size:1.6rem;margin:2.4rem 0 .7rem;font-weight:600;padding-bottom:.25rem;border-bottom:1px solid var(--line)}
+h3{font-size:1.25rem;margin:1.8rem 0 .5rem;font-weight:600}
+h4{font-size:1.05rem;margin:1.4rem 0 .4rem;font-weight:600}
+main ul,main ol{padding-left:1.5rem}
+main li{margin:.25em 0}
+ul.links{padding-left:1.3rem}
+ul.links li{margin:.35em 0}
+/* package pages: Stata output, figures, option tables */
+pre.out{background:none;border:1px solid var(--line);font-size:.76em;line-height:1.35;margin:-.4em 0 1.3em}
+main figure img{display:block;max-width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:4px}
+.pending{border:1px dashed var(--line);border-radius:4px;padding:.7em 1em;font-size:.9em;opacity:.8}
+blockquote.origin{white-space:pre-wrap;border-left:4px solid var(--accent);margin:1em 0;padding:.4em 1.1em}
+main figure img.narrow{max-width:260px}
+table.opts td:first-child{width:36%}
+table.opts code{overflow-wrap:anywhere}
+.doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.2rem;margin:1.8rem 0}
+.doors a{display:block;border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:4px;padding:1rem 1.2rem 1.1rem;color:var(--text)}
+.doors a:hover{text-decoration:none;border-color:var(--accent)}
+.doors strong{display:block;font-size:1.25rem;font-weight:600;color:var(--accent);margin-bottom:.3rem}
+/* callouts and quiet notes */
+details.ai{border:1px solid var(--line);border-radius:4px;padding:.6em 1.1em;margin:1.2em 0;background:var(--nav)}
+details.ai>summary{cursor:pointer;font-weight:700}
+details.ai[open]>summary{margin-bottom:.6em}
+details.ai h4{margin:1.1em 0 .4em}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);padding:.75em 1.1em;border-radius:0 4px 4px 0;margin:1.2em 0}
+.callout.warn{border-color:var(--warn);background:var(--warn-soft)}
+.callout .label{display:block;font-weight:700;margin-bottom:.25em}
+.callout.warn .label{color:var(--warn)}
+.callout p:last-child,.callout ul:last-child,.callout .codewrap:last-child{margin-bottom:0}
+.callout p:first-of-type{margin-top:0}
+.callout pre{background:var(--bg)}
+.note{color:var(--muted);font-style:italic}
+table{border-collapse:collapse;width:100%;font-size:.92rem;margin:1em 0 1.4em;line-height:1.45}
+th,td{border-bottom:1px solid var(--line);padding:.5em .6em;text-align:left;vertical-align:top}
+th{font-weight:600;border-bottom-width:2px}
+.tablewrap{overflow-x:auto}
+figure{margin:1.6em 0}
+figcaption{font-size:.88rem;color:var(--muted);margin-top:.4em}
+svg text{font-family:"Source Sans 3","Segoe UI",Arial,sans-serif}
+dl.gloss dt{font-weight:700;margin-top:.8em}
+dl.gloss dd{margin:.1em 0 0 0}
+.back{margin-top:2.5rem}
+footer{border-top:1px solid var(--line);margin-top:3.5rem;padding-top:1rem;font-size:.86rem;color:var(--muted)}
+@media (max-width:1100px){.layout{grid-template-columns:minmax(0,800px)}.toc-right{display:none}}
+@media (max-width:760px){
+  .topnav{gap:1rem;padding:0 1rem;overflow-x:auto}.topnav ul{gap:1rem}.topnav ul a{font-size:.88rem}
+  .layout{padding:var(--nav-h) 1.1rem 0} .subnav ul{padding:0 .6rem} main{padding-top:1.4rem} h1{font-size:1.7rem}
+}
+.topnav ul a{white-space:nowrap}
+@media (max-width:600px){
+  :root{--nav-h:80px}
+  .topnav{flex-direction:column;align-items:flex-start;justify-content:center;gap:.25rem}
+  .brand{font-size:1.05rem}
+}
+@media print{.topnav,.subnav,.toc-right,.btn{display:none}.layout{display:block;padding:0}main{padding:0}}
+/* feedback form */
+.fbform{display:grid;gap:.35rem;max-width:560px;margin:1rem 0 1.5rem}
+.fbform label{font-weight:600;margin-top:.6rem}
+.fbform input[type=text],.fbform input[type=email],.fbform textarea{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:.45em .6em;width:100%}
+.fbform textarea{resize:vertical;min-height:9em}
+.fbform input:focus,.fbform textarea:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+.fbform .hp{display:none}
+.fbform .send{justify-self:start;margin-top:.9rem;font:600 .95rem "Source Sans 3",Arial,sans-serif;background:var(--accent);color:#fff;border:0;border-radius:4px;padding:.5em 1.4em;cursor:pointer}
+.fbform .send:hover{filter:brightness(1.08)}
+.fbform .send:disabled{opacity:.55;cursor:default}
+@media (prefers-color-scheme: dark){.fbform .send{color:#10161d}}
+.fbresult{margin:.4rem 0 0;min-height:1.6em}
+.fbresult.ok{color:#2b8a3e}.fbresult.err{color:var(--warn)}
+@media print{.fbform{display:none}}
+</style>
+
+</head>
+<body>
+<nav class="topnav" aria-label="Site">
+  <a class="brand" href="../index.html">Barna Szabó-Söderberg</a>
+  <ul>
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="../ai-workflow.html">AI workflow</a></li>
+    <li><a href="../packages.html" class="active" aria-current="true">Stata packages</a></li>
+    <li><a href="../feedback.html">Feedback</a></li>
+  </ul>
+</nav>
+<nav class="subnav" aria-label="This section">
+  <ul>
+    <li><a href="../packages.html">Overview</a></li>
+    <li><a href="../packages/ghoshlin.html">ghoshlin</a></li>
+    <li><a href="../packages/stcoxem.html" class="active" aria-current="true">stcoxem</a></li>
+    <li><a href="../packages/stpaf.html">stpaf</a></li>
+    <li><a href="../packages/ipwadh.html">ipwadh</a></li>
+    <li><a href="../packages/stcoxni.html">stcoxni</a></li>
+    <li><a href="../packages/power_lwyy.html">power_lwyy</a></li>
+    <li><a href="../packages/assumptiontest.html">assumptiontest</a></li>
+    <li><a href="../packages/stdotplot.html">stdotplot</a></li>
+    <li><a href="../packages/consort.html">consort</a></li>
+    <li><a href="../packages/docx.html">docx</a></li>
+    <li><a href="../packages/dopack.html">dopack</a></li>
+  </ul>
+</nav>
+<div class="layout has-sub" id="top">
+<main>
+<h1>stcoxem</h1>
+<p class="lede">Fits the Cox model with a shared gamma frailty, the same model as <code>stcox, shared()</code>, with an algorithm made for large data.</p>
+<div class="callout"><span class="label">Installing</span>
+<div class="codewrap"><pre><code>net install stcoxem, from("https://raw.githubusercontent.com/szabobarnaKI/stcoxem/main/") replace
+help stcoxem</code></pre></div>
+<p>Requires Stata 16 or later. <a href="https://github.com/szabobarnaKI/stcoxem">Repository on GitHub</a> · <a href="https://github.com/szabobarnaKI/stcoxem/blob/main/stcoxem.pdf">Help file (PDF)</a></p>
+</div>
+
+<h2 id="why">Why this command</h2>
+<p>Patients differ in ways that we don't measure. Some have many hospitalizations and others none, even with the same age, sex and diagnoses. A shared frailty model describes these differences with one number, theta: the variance of a hidden factor that multiplies each patient's rate. Theta shows how strongly events cluster within patients, and it is needed to plan trials with recurrent events (see <a href="power_lwyy.html"><code>power_lwyy</code></a>). The groups can also be families, hospitals or regions.</p>
+<p>Official Stata fits this model, but the run time grows quickly with the number of patients. I needed it for registry data with hundreds of thousands of patients. <code>stcoxem</code> gives the same estimates with the EM algorithm of Klein (1992):</p>
+<table>
+  <thead><tr><th>Subjects</th><th>Records</th><th><code>stcox, shared()</code></th><th><code>stcoxem</code></th></tr></thead>
+  <tbody>
+    <tr><td>200</td><td>2,658</td><td>6 s</td><td>5 s</td></tr>
+    <tr><td>400</td><td>5,453</td><td>65 s</td><td>13 s</td></tr>
+    <tr><td>800</td><td>11,063</td><td>5 min 54 s</td><td>30 s</td></tr>
+    <tr><td>1,500</td><td>20,282</td><td>1 h 38 min</td><td>55 s</td></tr>
+  </tbody>
+</table>
+<p class="note">Simulated data, six covariates; one run per size on my computer, Stata 19. The estimates of theta agreed to six digits or more.</p>
+<p>It also allows what <code>stcox</code> does not combine with <code>shared()</code>: strata, robust and cluster standard errors, and probability weights.</p>
+
+<h2 id="syntax">Syntax</h2>
+<div class="codewrap"><pre><code>stcoxem [varlist] [if] [in], shared(varname) [options]</code></pre></div>
+<table class="opts">
+  <thead><tr><th>Option</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>shared()</code></td><td>variable that identifies the groups that share a frailty; required</td></tr>
+    <tr><td><code>strata()</code></td><td>separate baseline hazard in each stratum</td></tr>
+    <tr><td><code>tvc()</code>, <code>texp()</code></td><td>covariates with effects that change over time, as in <code>stcox</code></td></tr>
+    <tr><td><code>vce()</code></td><td><code>oim</code> (default), <code>robust</code>, <code>cluster</code>, <code>bootstrap</code> or <code>none</code></td></tr>
+    <tr><td><code>plci</code></td><td>profile-likelihood confidence interval for theta</td></tr>
+    <tr><td><code>ufrailty()</code>, <code>generate()</code></td><td>new variables with the frailties and the baseline cumulative hazard</td></tr>
+  </tbody>
+</table>
+<p>The data must be <code>stset</code>. Results are stored as <code>stcox</code> stores them, so <code>predict</code>, <code>estat phtest</code>, <code>stcurve</code>, <code>margins</code> and <code>lrtest</code> work afterwards.</p>
+
+<h2 id="examples">Examples</h2>
+<p>The examples use the data of <a href="ghoshlin.html"><code>ghoshlin</code></a>: 961 patients with up to four years of follow-up. The event is hospitalization for heart failure (code 3), which a patient can have several times. Follow-up ends at death, so the models describe the rate of hospitalizations while the patient is alive.</p>
+
+<h3 id="ex1">Example 1: The basic model</h3>
+<div class="codewrap"><pre><code>use "https://raw.githubusercontent.com/szabobarnaKI/ghoshlin/main/ghoshlin_example.dta", clear
+stset fup_days, id(ID) failure(events == 3) exit(time .)
+stcoxem age i.sex i.diabetes, shared(ID) nolog</code></pre></div>
+<pre class="out" tabindex="0">Cox regression with Breslow method for ties, EM estimation
+Gamma shared frailty                                Number of obs     =  1,583
+Group variable: ID                                  Number of groups  =    961
+                                                    Obs per group:   
+No. of subjects =     961                                         min =      1
+No. of failures =     622                                         avg =    1.6
+Time at risk    = 993,847                                         max =     27
+                                                    Wald chi2(3)      =  20.97
+Log likelihood = -3769.8701                         Prob &gt; chi2       = 0.0001
+
+------------------------------------------------------------------------------
+          _t | Haz. ratio   Std. err.      z    P&gt;|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         age |   1.030822   .0069792     4.48   0.000     1.017233    1.044592
+             |
+         sex |
+       Male  |   1.313216   .2189306     1.63   0.102     .9471738    1.820719
+             |
+    diabetes |
+        Yes  |   1.076809   .2616341     0.30   0.761     .6688379    1.733631
+-------------+----------------------------------------------------------------
+       theta |   3.689069   .3698578
+------------------------------------------------------------------------------
+LR test of theta=0: chibar2(01) = 637.82               Prob &gt;= chibar2 = 0.000
+
+Note: Standard errors of hazard ratios allow for the estimation of theta (Louis).
+Note: Standard error of theta from the profile likelihood.</pre>
+<p>The table shows hazard ratios for age, sex and diabetes, then theta with a likelihood-ratio test of theta = 0. Compare with the official command:</p>
+<div class="codewrap"><pre><code>stcox age i.sex i.diabetes, shared(ID) nolog</code></pre></div>
+<p>The estimates are the same. The standard errors differ slightly, because <code>stcoxem</code> also accounts for the uncertainty of theta.</p>
+
+<h3 id="ex2">Example 2: Uncertainty of theta, and robust standard errors</h3>
+<p>If theta itself is of interest, ask for a profile-likelihood confidence interval. <code>vce(robust)</code> gives standard errors for the coefficients that rely less on the model.</p>
+<div class="codewrap"><pre><code>stcoxem age i.sex i.diabetes, shared(ID) vce(robust) plci nolog</code></pre></div>
+<pre class="out" tabindex="0">  Profile-likelihood CI for theta: [ 3.024808,  4.483004]
+
+Cox regression with Breslow method for ties, EM estimation
+Gamma shared frailty                                Number of obs     =  1,583
+Group variable: ID                                  Number of groups  =    961
+                                                    Obs per group:   
+No. of subjects =     961                                         min =      1
+No. of failures =     622                                         avg =    1.6
+Time at risk    = 993,847                                         max =     27
+                                                    Wald chi2(3)      =  19.33
+Log likelihood = -3769.8701                         Prob &gt; chi2       = 0.0002
+
+                                   (Std. err. adjusted for 961 clusters in ID)
+------------------------------------------------------------------------------
+             |               Robust
+          _t | Haz. ratio   std. err.      z    P&gt;|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         age |   1.030822   .0080992     3.86   0.000     1.015069    1.046819
+             |
+         sex |
+       Male  |   1.313216    .223237     1.60   0.109     .9411056    1.832459
+             |
+    diabetes |
+        Yes  |   1.076809   .3077215     0.26   0.796     .6150204    1.885333
+-------------+----------------------------------------------------------------
+       theta |   3.689069   .3698578                      3.024808    4.483004
+------------------------------------------------------------------------------
+LR test of theta=0: chibar2(01) = 637.82               Prob &gt;= chibar2 = 0.000
+
+Note: Robust standard errors of hazard ratios allow for the estimation of theta and the frailties.
+Note: Standard error of theta from the profile likelihood.
+Note: 95% CI of theta from the profile likelihood.</pre>
+
+<h3 id="ex3">Example 3: Stratified baseline hazard</h3>
+<p>If the hazards of women and men are not proportional, sex can be a stratum instead of a covariate. Theta is still common to all.</p>
+<div class="codewrap"><pre><code>stcoxem age i.diabetes, shared(ID) strata(sex) nolog</code></pre></div>
+
+<h3 id="ex4">Example 4: An effect that changes over time</h3>
+<p>Here the effect of age may change with the logarithm of time. The data don't need to be split.</p>
+<div class="codewrap"><pre><code>stcoxem age i.sex i.diabetes, shared(ID) tvc(age) texp(ln(_t)) nolog
+test [tvc]age</code></pre></div>
+<pre class="out" tabindex="0"> ( 1)  [tvc]age = 0
+
+           chi2(  1) =    6.50
+         Prob &gt; chi2 =    0.0108</pre>
+<p>The effect of age increases with time (P = 0.011).</p>
+
+<h3 id="ex5">Example 5: Which patients are frail?</h3>
+<p>The estimated frailty of each patient can be saved. A value of 2 means twice the rate expected from the covariates.</p>
+<div class="codewrap"><pre><code>stcoxem age i.sex i.diabetes, shared(ID) ufrailty(u) nolog
+bysort ID: gen byte first = _n == 1
+histogram u if first, width(1) frequency xline(1) ///
+    xtitle("Estimated frailty") ytitle("Patients")</code></pre></div>
+<figure><img src="img/stcoxem_frailty.png" alt="Histogram of estimated frailties" loading="lazy">
+<figcaption>Estimated frailties of the 961 patients. The line at 1 is the average patient.</figcaption></figure>
+<p>Predictions are drawn as after <code>stcox</code>. The cumulative hazard is the expected number of hospitalizations of a patient who stays alive, here for women and men with an average frailty:</p>
+<div class="codewrap"><pre><code>stcurve, cumhaz at(sex=0) at(sex=1) ///
+    ytitle("Expected number of hospitalizations") xtitle("Days")</code></pre></div>
+<figure><img src="img/stcoxem_stcurve.png" alt="Two rising curves of the expected number of hospitalizations, one for women and one for men" loading="lazy">
+<figcaption>Expected number of heart failure hospitalizations for women and men with frailty 1.</figcaption></figure>
+
+<h3 id="ex6">Example 6: Check the model</h3>
+<p>The proportional hazards test is the one that belongs to <code>stcox</code>.</p>
+<div class="codewrap"><pre><code>stcoxem age i.sex i.diabetes, shared(ID) nolog
+estat phtest, detail
+estat phtest, plot(age)</code></pre></div>
+<pre class="out" tabindex="0">Test of proportional-hazards assumption
+
+Time function: Analysis time
+--------------------------------------------------------
+             |        rho     chi2       df    Prob&gt;chi2
+-------------+------------------------------------------
+         age |    0.07519    11.77        1       0.0006
+      0b.sex |          .        .        1           .
+       1.sex |    0.01591     0.57        1       0.4517
+ 0b.diabetes |          .        .        1           .
+  1.diabetes |   -0.05896     7.59        1       0.0059
+-------------+------------------------------------------
+ Global test |               19.98        3       0.0002
+--------------------------------------------------------</pre>
+<p>The test rejects proportional hazards for age, in line with Example 4, and for diabetes.</p>
+<figure><img src="img/stcoxem_phtest.png" alt="Scatter of scaled Schoenfeld residuals for age against time with a smooth curve" loading="lazy">
+<figcaption>Scaled Schoenfeld residuals for age.</figcaption></figure>
+
+<h3 id="ex7">Example 7: Large data</h3>
+<p>To see how the command handles large data, copy every patient 20 times. This gives 19,220 patients with 31,660 records:</p>
+<div class="codewrap"><pre><code>use "https://raw.githubusercontent.com/szabobarnaKI/ghoshlin/main/ghoshlin_example.dta", clear
+expand 20
+bysort ID fup_days: gen byte copy = _n
+egen long newid = group(ID copy)
+stset fup_days, id(newid) failure(events == 3) exit(time .)</code></pre></div>
+<p>If only the estimates are needed, for example in a first look at large data or in a loop over many subgroups, <code>vce(none)</code> skips the standard errors and <code>nolrtest</code> the test of theta. <code>timer</code> shows the run time in seconds:</p>
+<div class="codewrap"><pre><code>timer clear
+timer on 1
+stcoxem age i.sex i.diabetes, shared(newid) vce(none) nolrtest nolog
+timer off 1
+timer list 1</code></pre></div>
+<pre class="out" tabindex="0">Cox regression with Breslow method for ties, EM estimation
+Gamma shared frailty                                Number of obs     = 31,660
+Group variable: newid                               Number of groups  = 19,220
+                                                    Obs per group:   
+No. of subjects =     19,220                                      min =      1
+No. of failures =     12,440                                      avg =    1.6
+Time at risk    = 19,876,940                                      max =     27
+                                                    Wald chi2(3)      =      .
+Log likelihood = -112664.31                         Prob &gt; chi2       =      .
+
+------------------------------------------------------------------------------
+          _t | Haz. ratio   (no standard errors: vce(none))
+-------------+----------------------------------------------------------------
+         age |  1.0308218
+      0b.sex |          1  (base)
+       1.sex |  1.3132163
+ 0b.diabetes |          1  (base)
+  1.diabetes |  1.0768092
+-------------+----------------------------------------------------------------
+       theta |   3.689069           
+------------------------------------------------------------------------------
+
+Note: No standard errors computed (vce(none)).
+
+   1:     21.47 /        1 =      21.4670</pre>
+<p>Copies don't change the estimates, so the hazard ratios and theta are the same as in Example 1.</p>
+
+<h3 id="ex8">Example 8: Bootstrap with parallel processes</h3>
+<p><code>vce(bootstrap)</code> draws whole patients with replacement and fits the model again in each sample. On Windows, <code>parallel(auto)</code> shares the samples among several Stata processes. It uses at most 75% of the logical processors. The results are the same as without <code>parallel()</code>.</p>
+<div class="codewrap"><pre><code>stcoxem age i.sex i.diabetes, shared(ID) vce(bootstrap) reps(200) bsseed(12345) parallel(auto) nolog
+display "Processes used: " e(boot_workers)</code></pre></div>
+<pre class="out" tabindex="0">  Average EM iterations per bootstrap replicate =   51.9 (maxiter = 300)
+
+Cox regression with Breslow method for ties, EM estimation
+Gamma shared frailty                                Number of obs     =  1,583
+Group variable: ID                                  Number of groups  =    961
+                                                    Obs per group:   
+No. of subjects =     961                                         min =      1
+No. of failures =     622                                         avg =    1.6
+Time at risk    = 993,847                                         max =     27
+                                                    Wald chi2(3)      =  20.81
+Log likelihood = -3769.8701                         Prob &gt; chi2       = 0.0001
+
+------------------------------------------------------------------------------
+             |   Observed   Bootstrap                         Normal-based
+          _t | haz. ratio   std. err.      z    P&gt;|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         age |   1.030822   .0080163     3.90   0.000     1.015229    1.046654
+             |
+         sex |
+       Male  |   1.313216   .2163679     1.65   0.098     .9508034    1.813768
+             |
+    diabetes |
+        Yes  |   1.076809   .3031373     0.26   0.793     .6201736    1.869667
+-------------+----------------------------------------------------------------
+       theta |   3.689069   .4528916
+------------------------------------------------------------------------------
+LR test of theta=0: chibar2(01) = 637.82               Prob &gt;= chibar2 = 0.000
+
+Note: Bootstrap over the shared() groups, 200 of 200 replications used (cold start).
+Note: Standard error of theta from the bootstrap.
+
+Processes used: 8</pre>
+
+<h2 id="know">Good to know</h2>
+<ul>
+  <li>Delayed entry and gaps are refused unless you specify <code>forceshared</code>, as in <code>stcox</code>.</li>
+  <li>Probability weights are given to <code>stset</code>.</li>
+  <li>So far tested on Stata 19 only. Feedback from earlier versions is appreciated.</li>
+</ul>
+<p class="back"><a href="../packages.html">← Stata packages</a></p>
+
+<footer>
+  <p>Written by Barna Szabó-Söderberg. <a href="../feedback.html?from=packages/stcoxem.html">Send feedback</a><br>
+  This website was created with the help of Claude AI (Opus 5.5 and 5.6, Anthropic).</p>
+  <p>The Stata packages were developed or improved with the help of AI under human supervision; the help file of each package gives the details.</p>
+</footer>
+</main>
+<aside class="toc-right" aria-label="On this page"><p>On this page</p><ul id="otp"></ul></aside>
+</div>
+<script>
+document.querySelectorAll('.codewrap').forEach(function(w){
+  var b=document.createElement('button');b.className='btn';b.type='button';b.textContent='Copy';w.appendChild(b);
+  b.addEventListener('click',function(){
+    var t=w.querySelector('pre').innerText;
+    if(navigator.clipboard){navigator.clipboard.writeText(t).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1500)},function(){})}
+  });
+});
+(function(){
+  var s=document.querySelector('.subnav'),c=s&&s.querySelector('.active');if(c)s.scrollLeft=c.offsetLeft-60;
+})();
+(function(){
+  var hs=[].slice.call(document.querySelectorAll('main h2, main h3')),otp=document.getElementById('otp'),n=0;
+  if(hs.length<2){otp.parentNode.classList.add('empty');return}
+  hs.forEach(function(h){
+    if(!h.id)h.id='s'+(++n);
+    var li=document.createElement('li');
+    li.innerHTML='<a href="#'+h.id+'"'+(h.tagName==='H3'?' class="sub"':'')+'>'+h.textContent+'</a>';
+    otp.appendChild(li);
+  });
+  var links=[].slice.call(otp.querySelectorAll('a'));
+  function spy(){
+    var y=window.scrollY+130,a=0;
+    hs.forEach(function(h,i){if(h.offsetTop<=y)a=i});
+    links.forEach(function(l,i){l.classList.toggle('active',i===a)});
+  }
+  window.addEventListener('scroll',spy,{passive:true});spy();
+})();
+(function(){
+  var f=document.getElementById('fbform');if(!f)return;
+  var r=document.getElementById('fbresult'),b=f.querySelector('.send');
+  try{var m=/[?&]from=([^&]*)/.exec(location.search);document.getElementById('fbpage').value=m?decodeURIComponent(m[1]):''}catch(e){}
+  if(/^YOUR_/.test(f.access_key.value)){r.textContent='The feedback form is not set up yet.';r.className='fbresult err';b.disabled=true;return}
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    if(f.botcheck.checked)return;
+    var d={};new FormData(f).forEach(function(v,k){d[k]=v});
+    b.disabled=true;r.className='fbresult';r.textContent='Sending…';
+    fetch(f.action,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(d)})
+      .then(function(x){return x.json().then(function(j){return {ok:x.ok,j:j}})})
+      .then(function(o){
+        if(o.ok){f.reset();r.className='fbresult ok';r.textContent='Thank you, your message has been sent.'}
+        else{r.className='fbresult err';r.textContent='Sorry, the message could not be sent'+(o.j&&o.j.message?' ('+o.j.message+')':'')+'. Please try again later.'}
+      })
+      .catch(function(){r.className='fbresult err';r.textContent='Sorry, the message could not be sent. Please check your connection and try again.'})
+      .then(function(){b.disabled=false});
+  });
+})();
+</script>
+</body>
+</html>

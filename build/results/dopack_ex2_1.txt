@@ -1,0 +1,16 @@
+dopack 0.2.1 (static analysis; the code is not run)
+
+Main file:  C:/projects/study/master.do
+Root:       C:/projects/study
+Start dir:  C:/projects/study
+
+do-files (2):
+    master.do
+    analysis.do
+ado-files (1):
+    stdotplot.ado   [package stdotplot]   <- C:/projects/plus/s/stdotplot.ado
+other files (1):
+    stdotplot.sthlp   (help file)   <- C:/projects/plus/s/stdotplot.sthlp
+working-directory changes (0):
+
+Copied 5 files (including readme.md) to C:/projects/share/study_code

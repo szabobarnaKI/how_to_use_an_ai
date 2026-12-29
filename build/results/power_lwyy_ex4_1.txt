@@ -1,0 +1,46 @@
+LWYY model: estimated sample size and number of events
+Test of noninferiority: rate ratio < 1.25, one-sided at level .025
+Shown if the upper limit of the 95% confidence interval is below 1.25
+Method: sandwich variance
+
+Frailty variance (theta)                   =    0.5000
+Mean cumulative baseline rate              =    2.5000
+  mean square                              =    6.2500  (equal follow-up)
+Significance level (alpha)                 =    0.0500
+Noninferiority margin                      =    1.2500
+True rate ratio (experimental/control)     =    1.0000
+Power                                      =    0.8000
+
+Inflation factor                           =    2.2500
+Number of events                           =     1,419
+  without heterogeneity (theta = 0)        =       631
+Number of subjects                         =       568
+  control                                  =       284
+  experimental                             =       284
+
+Note: cumhaz() alone assumes that all subjects are followed equally long, without
+      dropout. If follow-up will vary, the power will be lower than shown: give cumsq(),
+      or give rate() and followup() instead.
+
+LWYY model: estimated power
+Test of noninferiority: rate ratio < 1.25, one-sided at level .025
+Shown if the upper limit of the 95% confidence interval is below 1.25
+Method: sandwich variance
+
+Frailty variance (theta)                   =    0.5000
+Mean cumulative baseline rate              =    2.5000
+  mean square                              =    6.2500  (equal follow-up)
+Significance level (alpha)                 =    0.0500
+Noninferiority margin                      =    1.2500
+True rate ratio (experimental/control)     =    1.0000
+Power                                      =    0.7485  (computed)
+
+Inflation factor                           =    2.2500
+Number of events                           =     1,250
+Number of subjects                         =       500
+  control                                  =       250
+  experimental                             =       250
+
+Note: cumhaz() alone assumes that all subjects are followed equally long, without
+      dropout. If follow-up will vary, the power will be lower than shown: give cumsq(),
+      or give rate() and followup() instead.

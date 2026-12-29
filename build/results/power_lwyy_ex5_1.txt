@@ -1,0 +1,22 @@
+LWYY model: estimated sample size and number of events
+Test of rate ratio = 1, two-sided
+Method: sandwich variance
+
+Data in memory                             =       300 subjects, 610 events
+Frailty variance (theta)                   =    0.6711  (from the data)
+Mean cumulative baseline rate              =    2.5000
+  mean square                              =    6.3333
+  rate 1, shape 1, accrual 1, follow-up 2, no dropout
+Significance level (alpha)                 =    0.0500
+Rate ratio (experimental/control)          =    0.8000
+Power                                      =    0.8000
+
+Inflation factor                           =    2.5111
+  95% confidence interval                  =    2.1167 to    3.0449
+Number of events                           =     1,604
+  95% confidence interval                  =     1,352 to     1,944
+  without heterogeneity (theta = 0)        =       639
+Number of subjects                         =       714
+  95% confidence interval                  =       594 to       855
+  control                                  =       357
+  experimental                             =       357

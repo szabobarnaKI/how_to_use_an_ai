@@ -1,0 +1,9 @@
+Noninferiority test after stcox                  Treatment: treat (1 vs 0)
+Criteria: relative margin only
+One-sided alpha = 0.0250
+------------------------------------------------------------------------------
+Criterion                 Estimate  [95.0% CI]        Margin       z  p (1-s)
+------------------------------------------------------------------------------
+Hazard ratio (Cox)          1.2184   0.9240  1.6067   1.5000  -1.473   0.0704
+------------------------------------------------------------------------------
+ noninferiority not demonstrated

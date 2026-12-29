@@ -1,0 +1,134 @@
+<h1>ghoshlin</h1>
+<p class="lede">Prepares <code>stset</code> data so that <code>stcox</code> fits a Ghosh-Lin model for recurrent events, or a Fine-Gray model for a first event, when a terminal event such as death competes with the event of interest.</p>
+@@PKBOX@@
+
+<h2 id="why">Why this command</h2>
+<p>In heart failure trials the outcome is often the total number of hospitalizations. Patients who die can no longer be hospitalized. If death is treated as ordinary censoring, the analysis describes a population in which nobody dies, and a treatment that prevents deaths can look worse because its patients live long enough to be hospitalized again.</p>
+<p>The Ghosh-Lin model compares the expected number of events per patient while taking the terminal event into account: patients who die stay in the risk set, with weights that reflect how long they would have been followed. For a first event, the same idea gives the Fine-Gray model.</p>
+<p>Official Stata has <code>stcrreg</code> for the Fine-Gray model. <code>ghoshlin</code> adds recurrent events. It is also faster for the Fine-Gray model, because the weights are computed once and any number of <code>stcox</code> models can then be fitted to the prepared data. In the help file's example, 2.17 seconds with <code>stcrreg</code> became 0.07 seconds.</p>
+
+<h2 id="syntax">Syntax</h2>
+[[code]]
+ghoshlin, frame(newframe[, replace]) failure(string) competing(string) [options]
+[[/code]]
+<p>The data must be <code>stset</code> with <code>id()</code>, with both the events of interest and the terminal events as failures. Weights are given to <code>stset</code>, not to <code>ghoshlin</code>.</p>
+<table class="opts">
+  <thead><tr><th>Option</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>frame()</code></td><td>new frame that receives the prepared data; your own data are not changed</td></tr>
+    <tr><td><code>failure()</code></td><td>expression that identifies the events of interest, in quotes</td></tr>
+    <tr><td><code>competing()</code></td><td>expression that identifies the terminal events, in quotes; may overlap with <code>failure()</code></td></tr>
+    <tr><td><code>keep()</code></td><td>covariates to carry over</td></tr>
+    <tr><td><code>maxevents(#)</code></td><td>largest number of events per subject; <code>maxevents(1)</code> gives a Fine-Gray model</td></tr>
+    <tr><td><code>censstrata()</code></td><td>estimate the censoring weights separately in these groups</td></tr>
+  </tbody>
+</table>
+
+<h2 id="examples">Examples</h2>
+<p>The example data come with the package. Fetch them once into the working directory:</p>
+[[code]]
+net get ghoshlin, from("https://raw.githubusercontent.com/szabobarnaKI/ghoshlin/main/") replace
+[[/code]]
+<p>The variable <code>events</code> is missing for censoring, 1 for cardiovascular (CV) death, 2 for non-CV death and 3 for a heart failure hospitalization.</p>
+
+<h3 id="ex1">Example 1: First event with a competing event (Fine-Gray)</h3>
+<p>The outcome is CV death, and non-CV death competes with it. Hospitalizations are left out of <code>stset</code>.</p>
+[[code]]
+sysuse ghoshlin_example, clear
+stset fup_days, id(ID) failure(events == 1, 2) exit(time .)
+ghoshlin, failure("events==1") competing("events==2") keep(age sex diabetes) ///
+    maxevents(1) frame(transformed, replace)
+frame transformed: stcox c.age i.sex i.diabetes, vce(cluster ID) nolog
+[[/code]]
+[[res]]
+<p>The result is in the frame <code>transformed</code>, already <code>stset</code> with the weights. Always use <code>vce(cluster ID)</code>, because one subject now has several records.</p>
+<p>All that works after <code>stcox</code> can be used. This draws the predicted cumulative incidence of CV death for women and men at the average age:</p>
+[[code]]
+frame transformed: stcurve, failure at(sex=0) at(sex=1) ///
+    ytitle("Cumulative incidence of CV death") xtitle("Days")
+[[/code]]
+[[run]]
+wxfig ghoshlin_cif
+[[/run]]
+[[fig ghoshlin_cif|Predicted cumulative incidence of CV death, with non-CV death as a competing event.|Two rising curves of cumulative incidence, one for women and one for men]]
+
+<h3 id="ex2">Example 2: Recurrent events with a terminal event (Ghosh-Lin)</h3>
+<p>The outcome is now the total number of heart failure hospitalizations and CV deaths. Both kinds of death are terminal. CV death is an event of interest and terminal at the same time, so code 1 appears in both expressions.</p>
+[[code]]
+sysuse ghoshlin_example, clear
+stset fup_days, id(ID) failure(events == 1, 2, 3) exit(time .)
+ghoshlin, failure("inlist(events,1,3)") competing("inlist(events,1,2)") ///
+    keep(age sex diabetes) frame(transformed, replace)
+frame transformed: stcox c.age i.sex i.diabetes, vce(cluster ID) nolog
+[[/code]]
+[[out]]
+                                   (Std. err. adjusted for 961 clusters in ID)
+------------------------------------------------------------------------------
+             |               Robust
+          _t | Haz. ratio   std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         age |    1.02123   .0066773     3.21   0.001     1.008227    1.034402
+             |
+         sex |
+       Male  |   1.264779   .1517802     1.96   0.050     .9996909    1.600159
+             |
+    diabetes |
+        Yes  |   .8618864   .1358855    -0.94   0.346     .6327747    1.173954
+------------------------------------------------------------------------------
+[[/out]]
+<p>Stata labels the estimates hazard ratios. In this model they are ratios of the mean number of events: each additional year of age goes with about 2% more events per patient.</p>
+<p>The ratio for diabetes is below 1, but the confidence interval is wide and includes 1. A few patients without diabetes have very many hospitalizations, so this is not evidence that diabetes protects.</p>
+<p>The cumulative hazard of this model is the expected number of events per patient, so it can be drawn directly:</p>
+[[code]]
+frame transformed: stcurve, cumhaz at(sex=0) at(sex=1) ///
+    ytitle("Expected number of events per patient") xtitle("Days")
+[[/code]]
+[[run]]
+wxfig ghoshlin_mean
+[[/run]]
+[[fig ghoshlin_mean|Expected number of heart failure hospitalizations and CV deaths per patient.|Two rising curves of the expected number of events per patient, for women and men]]
+
+<h3 id="ex3">Example 3: Censoring that differs between groups</h3>
+<p>The weights assume that censoring does not depend on the covariates. If follow-up ended at different times in different groups, for example by country or recruitment period, estimate the weights within the groups.</p>
+[[run]]
+sysuse ghoshlin_example, clear
+stset fup_days, id(ID) failure(events == 1, 2, 3) exit(time .)
+[[/run]]
+[[code]]
+ghoshlin, failure("inlist(events,1,3)") competing("inlist(events,1,2)") ///
+    keep(age sex diabetes) censstrata(sex diabetes) frame(transformed, replace)
+frame transformed: stcox c.age i.sex i.diabetes, vce(cluster ID) nolog
+[[/code]]
+<p>The strata must be large enough for the censoring distribution to be estimated reliably.</p>
+
+<h3 id="ex4">Example 4: Are the rates proportional?</h3>
+<p>Like the Cox model, the Ghosh-Lin model assumes that a ratio is constant over time. The usual test and plot work on the prepared data:</p>
+[[run]]
+sysuse ghoshlin_example, clear
+stset fup_days, id(ID) failure(events == 1, 2, 3) exit(time .)
+ghoshlin, failure("inlist(events,1,3)") competing("inlist(events,1,2)") keep(age sex diabetes) frame(transformed, replace)
+[[/run]]
+[[code]]
+frame change transformed
+stcox c.age i.sex i.diabetes, vce(cluster ID) nolog
+estat phtest, detail
+estat phtest, plot(age)
+[[/code]]
+[[run]]
+wxfig ghoshlin_phtest
+[[/run]]
+[[res]]
+<p>Here the test rejects constant ratios, most clearly for age, whose effect is stronger early in the follow-up. The ratios in Example 2 are therefore averages over the follow-up.</p>
+[[fig ghoshlin_phtest|Scaled Schoenfeld residuals for age. A flat curve supports a constant ratio.|Scatter of scaled Schoenfeld residuals for age against time with a smooth curve]]
+
+<h3 id="ex5">Example 5: From rate ratio to attributable fraction</h3>
+<p>The prepared data work with other commands that use <code>stcox</code>. <a href="stpaf.html#ex5"><code>stpaf</code></a> estimates what share of the events is attributable to a risk factor in the Ghosh-Lin model.</p>
+
+<h2 id="know">Good to know</h2>
+<ul>
+  <li>Avoid covariates that are measured repeatedly on the patient, such as blood pressure. Their values after death are unknown, and carrying the last value forward makes the estimates hard to interpret.</li>
+  <li>Multiply imputed covariates are supported.</li>
+  <li>The results have been compared with <code>stcrreg</code> for the first event, and with the R implementation of the Ghosh-Lin model in the package <code>mets</code>.</li>
+  <li>I wrote the first version myself. AI was used to make it faster, to correct the handling of left truncation and ties, and to add weights and <code>censstrata()</code>.</li>
+</ul>
+<p class="back"><a href="../packages.html">← Stata packages</a></p>

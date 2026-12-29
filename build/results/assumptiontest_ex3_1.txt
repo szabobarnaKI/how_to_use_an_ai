@@ -1,0 +1,34 @@
+------------------------------------------------------------------------------
+assumptiontest: stcox  (stcox)
+  Estimation sample: 2000 observations;  alpha = 0.05;  influence: ld;  linearity: rcs
+  Plain continuous: age  Categorical: treat sex
+------------------------------------------------------------------------------
+  [VIOLATED] = critical assumption rejected (stops execution unless -continue-)
+  [FLAG] = non-critical test rejected;  [NOT TESTABLE] = cannot be tested on the data
+------------------------------------------------------------------------------
+  Model structure: ties=none
+
+  [VIOLATED] Proportional hazards for 1.treat (Schoenfeld residuals)
+      chi2(1) = 26.451  p = <0.001  (critical)
+  [OK] Proportional hazards for age (Schoenfeld residuals)
+      chi2(1) = 2.779  p = 0.095  (critical)
+  [OK] Proportional hazards for 1.sex (Schoenfeld residuals)
+      chi2(1) = 0.387  p = 0.534  (critical)
+  [VIOLATED] Proportional hazards, global test (Schoenfeld residuals)
+      chi2(3) = 29.535  p = <0.001  (critical)
+  [VIOLATED] Linearity of the log-hazard in age (restricted cubic spline, 3 knots; Wald test of the non-linear term)
+      chi2(1) = 189.330  p = <0.001  (critical)
+  [FLAG] Calibration of observed vs expected events across 10 risk groups (Gronnesby-Borgan type)
+      chi2(9) = 54.883  p = <0.001  (non-critical)
+  [OK] Influential observations: no likelihood displacement > 2.37
+      max LD = 0.012  (non-critical)
+  [NOT TESTABLE] Censoring is non-informative (independent of the event process)
+  [NOT TESTABLE] Independence of observations (no unmodelled clustering)
+  [NOT TESTABLE] No important omitted covariates; correct time scale and handling of ties (none)
+------------------------------------------------------------------------------
+Summary:  3 critical violation(s), 1 flag(s), 3 not testable, 0 not run
+  Critical violations: ph_1_treat ph_global lin_age
+  Flags: gb_fit
+  Estimation results and e(sample) restored; postestimation commands can be used.
+------------------------------------------------------------------------------
+  (option continue specified: execution continues despite violated assumptions)

@@ -1,0 +1,176 @@
+<h1>stcoxem</h1>
+<p class="lede">Fits the Cox model with a shared gamma frailty, the same model as <code>stcox, shared()</code>, with an algorithm made for large data.</p>
+@@PKBOX@@
+
+<h2 id="why">Why this command</h2>
+<p>Patients differ in ways that we don't measure. Some have many hospitalizations and others none, even with the same age, sex and diagnoses. A shared frailty model describes these differences with one number, theta: the variance of a hidden factor that multiplies each patient's rate. Theta shows how strongly events cluster within patients, and it is needed to plan trials with recurrent events (see <a href="power_lwyy.html"><code>power_lwyy</code></a>). The groups can also be families, hospitals or regions.</p>
+<p>Official Stata fits this model, but the run time grows quickly with the number of patients. I needed it for registry data with hundreds of thousands of patients. <code>stcoxem</code> gives the same estimates with the EM algorithm of Klein (1992):</p>
+<table>
+  <thead><tr><th>Subjects</th><th>Records</th><th><code>stcox, shared()</code></th><th><code>stcoxem</code></th></tr></thead>
+  <tbody>
+    <tr><td>200</td><td>2,658</td><td>6 s</td><td>5 s</td></tr>
+    <tr><td>400</td><td>5,453</td><td>65 s</td><td>13 s</td></tr>
+    <tr><td>800</td><td>11,063</td><td>5 min 54 s</td><td>30 s</td></tr>
+    <tr><td>1,500</td><td>20,282</td><td>1 h 38 min</td><td>55 s</td></tr>
+  </tbody>
+</table>
+<p class="note">Simulated data, six covariates; one run per size on my computer, Stata 19. The estimates of theta agreed to six digits or more.</p>
+<p>It also allows what <code>stcox</code> does not combine with <code>shared()</code>: strata, robust and cluster standard errors, and probability weights.</p>
+
+<h2 id="syntax">Syntax</h2>
+[[code]]
+stcoxem [varlist] [if] [in], shared(varname) [options]
+[[/code]]
+<table class="opts">
+  <thead><tr><th>Option</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>shared()</code></td><td>variable that identifies the groups that share a frailty; required</td></tr>
+    <tr><td><code>strata()</code></td><td>separate baseline hazard in each stratum</td></tr>
+    <tr><td><code>tvc()</code>, <code>texp()</code></td><td>covariates with effects that change over time, as in <code>stcox</code></td></tr>
+    <tr><td><code>vce()</code></td><td><code>oim</code> (default), <code>robust</code>, <code>cluster</code>, <code>bootstrap</code> or <code>none</code></td></tr>
+    <tr><td><code>plci</code></td><td>profile-likelihood confidence interval for theta</td></tr>
+    <tr><td><code>ufrailty()</code>, <code>generate()</code></td><td>new variables with the frailties and the baseline cumulative hazard</td></tr>
+  </tbody>
+</table>
+<p>The data must be <code>stset</code>. Results are stored as <code>stcox</code> stores them, so <code>predict</code>, <code>estat phtest</code>, <code>stcurve</code>, <code>margins</code> and <code>lrtest</code> work afterwards.</p>
+
+<h2 id="examples">Examples</h2>
+<p>The examples use the data of <a href="ghoshlin.html"><code>ghoshlin</code></a>: 961 patients with up to four years of follow-up. The event is hospitalization for heart failure (code 3), which a patient can have several times. Follow-up ends at death, so the models describe the rate of hospitalizations while the patient is alive.</p>
+
+<h3 id="ex1">Example 1: The basic model</h3>
+[[code]]
+use "https://raw.githubusercontent.com/szabobarnaKI/ghoshlin/main/ghoshlin_example.dta", clear
+stset fup_days, id(ID) failure(events == 3) exit(time .)
+stcoxem age i.sex i.diabetes, shared(ID) nolog
+[[/code]]
+[[run]]
+assert e(converged) == 1
+[[/run]]
+[[res]]
+<p>The table shows hazard ratios for age, sex and diabetes, then theta with a likelihood-ratio test of theta = 0. Compare with the official command:</p>
+[[code]]
+stcox age i.sex i.diabetes, shared(ID) nolog
+[[/code]]
+<p>The estimates are the same. The standard errors differ slightly, because <code>stcoxem</code> also accounts for the uncertainty of theta.</p>
+
+<h3 id="ex2">Example 2: Uncertainty of theta, and robust standard errors</h3>
+<p>If theta itself is of interest, ask for a profile-likelihood confidence interval. <code>vce(robust)</code> gives standard errors for the coefficients that rely less on the model.</p>
+[[run]]
+use "https://raw.githubusercontent.com/szabobarnaKI/ghoshlin/main/ghoshlin_example.dta", clear
+stset fup_days, id(ID) failure(events == 3) exit(time .)
+[[/run]]
+[[code]]
+stcoxem age i.sex i.diabetes, shared(ID) vce(robust) plci nolog
+[[/code]]
+[[run]]
+assert e(converged) == 1
+[[/run]]
+[[res]]
+
+<h3 id="ex3">Example 3: Stratified baseline hazard</h3>
+<p>If the hazards of women and men are not proportional, sex can be a stratum instead of a covariate. Theta is still common to all.</p>
+[[code]]
+stcoxem age i.diabetes, shared(ID) strata(sex) nolog
+[[/code]]
+[[run]]
+assert e(converged) == 1
+[[/run]]
+
+<h3 id="ex4">Example 4: An effect that changes over time</h3>
+<p>Here the effect of age may change with the logarithm of time. The data don't need to be split.</p>
+[[code]]
+stcoxem age i.sex i.diabetes, shared(ID) tvc(age) texp(ln(_t)) nolog
+test [tvc]age
+[[/code]]
+[[run]]
+assert e(converged) == 1
+[[/run]]
+[[res]]
+<p>The effect of age increases with time (P = 0.011).</p>
+
+<h3 id="ex5">Example 5: Which patients are frail?</h3>
+<p>The estimated frailty of each patient can be saved. A value of 2 means twice the rate expected from the covariates.</p>
+[[code]]
+stcoxem age i.sex i.diabetes, shared(ID) ufrailty(u) nolog
+bysort ID: gen byte first = _n == 1
+histogram u if first, width(1) frequency xline(1) ///
+    xtitle("Estimated frailty") ytitle("Patients")
+[[/code]]
+[[run]]
+wxfig stcoxem_frailty
+[[/run]]
+[[fig stcoxem_frailty|Estimated frailties of the 961 patients. The line at 1 is the average patient.|Histogram of estimated frailties]]
+<p>Predictions are drawn as after <code>stcox</code>. The cumulative hazard is the expected number of hospitalizations of a patient who stays alive, here for women and men with an average frailty:</p>
+[[code]]
+stcurve, cumhaz at(sex=0) at(sex=1) ///
+    ytitle("Expected number of hospitalizations") xtitle("Days")
+[[/code]]
+[[run]]
+wxfig stcoxem_stcurve
+[[/run]]
+[[fig stcoxem_stcurve|Expected number of heart failure hospitalizations for women and men with frailty 1.|Two rising curves of the expected number of hospitalizations, one for women and one for men]]
+
+<h3 id="ex6">Example 6: Check the model</h3>
+<p>The proportional hazards test is the one that belongs to <code>stcox</code>.</p>
+[[run]]
+use "https://raw.githubusercontent.com/szabobarnaKI/ghoshlin/main/ghoshlin_example.dta", clear
+stset fup_days, id(ID) failure(events == 3) exit(time .)
+[[/run]]
+[[code]]
+stcoxem age i.sex i.diabetes, shared(ID) nolog
+estat phtest, detail
+estat phtest, plot(age)
+[[/code]]
+[[run]]
+wxfig stcoxem_phtest
+[[/run]]
+[[res]]
+<p>The test rejects proportional hazards for age, in line with Example 4, and for diabetes.</p>
+[[fig stcoxem_phtest|Scaled Schoenfeld residuals for age.|Scatter of scaled Schoenfeld residuals for age against time with a smooth curve]]
+
+<h3 id="ex7">Example 7: Large data</h3>
+<p>To see how the command handles large data, copy every patient 20 times. This gives 19,220 patients with 31,660 records:</p>
+[[code]]
+use "https://raw.githubusercontent.com/szabobarnaKI/ghoshlin/main/ghoshlin_example.dta", clear
+expand 20
+bysort ID fup_days: gen byte copy = _n
+egen long newid = group(ID copy)
+stset fup_days, id(newid) failure(events == 3) exit(time .)
+[[/code]]
+<p>If only the estimates are needed, for example in a first look at large data or in a loop over many subgroups, <code>vce(none)</code> skips the standard errors and <code>nolrtest</code> the test of theta. <code>timer</code> shows the run time in seconds:</p>
+[[code]]
+timer clear
+timer on 1
+stcoxem age i.sex i.diabetes, shared(newid) vce(none) nolrtest nolog
+timer off 1
+timer list 1
+[[/code]]
+[[run]]
+* copies must not change the estimates; 3.689 is theta in the original data
+assert e(converged) == 1 & abs(e(theta) - 3.689) < .001
+[[/run]]
+[[res 2]]
+<p>Copies don't change the estimates, so the hazard ratios and theta are the same as in Example 1.</p>
+
+<h3 id="ex8">Example 8: Bootstrap with parallel processes</h3>
+<p><code>vce(bootstrap)</code> draws whole patients with replacement and fits the model again in each sample. On Windows, <code>parallel(auto)</code> shares the samples among several Stata processes. It uses at most 75% of the logical processors. The results are the same as without <code>parallel()</code>.</p>
+[[run]]
+use "https://raw.githubusercontent.com/szabobarnaKI/ghoshlin/main/ghoshlin_example.dta", clear
+stset fup_days, id(ID) failure(events == 3) exit(time .)
+[[/run]]
+[[code]]
+stcoxem age i.sex i.diabetes, shared(ID) vce(bootstrap) reps(200) bsseed(12345) parallel(auto) nolog
+display "Processes used: " e(boot_workers)
+[[/code]]
+[[run]]
+assert e(converged) == 1 & e(boot_reps_maxiter) == 0
+[[/run]]
+[[res 2]]
+
+<h2 id="know">Good to know</h2>
+<ul>
+  <li>Delayed entry and gaps are refused unless you specify <code>forceshared</code>, as in <code>stcox</code>.</li>
+  <li>Probability weights are given to <code>stset</code>.</li>
+  <li>So far tested on Stata 19 only. Feedback from earlier versions is appreciated.</li>
+</ul>
+<p class="back"><a href="../packages.html">← Stata packages</a></p>

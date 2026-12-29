@@ -1,0 +1,12 @@
+Noninferiority test after stcox                  Treatment: treat (1 vs 0)
+Criteria: relative and absolute margins (both must be met)
+One-sided alpha = 0.0250
+Absolute-risk SEs adjusted for 30 clusters in site
+------------------------------------------------------------------------------
+Criterion                 Estimate  [95.0% CI]        Margin       z  p (1-s)
+------------------------------------------------------------------------------
+Hazard ratio (Cox)          0.9237   0.6701  1.2731   1.2500  -1.848   0.0323
+Risk diff. at t=365        -0.0076  -0.0384  0.0232   0.0300  -2.391   0.0084
+------------------------------------------------------------------------------
+Standardised risk at t=365:  control 0.1055   experimental 0.0979
+Joint p (max of the two) = 0.0323; noninferiority not demonstrated

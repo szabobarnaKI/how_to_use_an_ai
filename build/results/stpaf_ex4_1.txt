@@ -1,0 +1,27 @@
+Population attributable fraction after stcox          Clusters     =       600
+Estimand: 1 - E[cf. events] / E[observed events]      Failures     =       473
+Counterfactual: smoke=0 sbp<=120 diab1=0 diab2=0      Event times  =       473
+Std. err. from the influence function, clustered on id (e(clustvar))
+
+------------------------------------------------------------------------------------
+    Scenario |  Horizon    PAF      Std.Err.   [95% Conf. Interval]    E[obs]    E[cf]
+-------------+----------------------------------------------------------------------
+       joint |        1    0.3472    0.0554    [ 0.2292, 0.4472]        178.0     116.2
+       joint |        2    0.3536    0.0552    [ 0.2358, 0.4533]        338.0     218.5
+       joint |        3    0.3560    0.0552    [ 0.2383, 0.4556]        438.0     282.1
+     Shapley |
+       smoke |        1    0.1099    0.0331    [ 0.0450, 0.1748]        178.0         .
+       smoke |        2    0.1224    0.0367    [ 0.0505, 0.1943]        338.0         .
+       smoke |        3    0.1262    0.0377    [ 0.0523, 0.2001]        438.0         .
+         sbp |        1    0.1173    0.0457    [ 0.0278, 0.2068]        178.0         .
+         sbp |        2    0.1114    0.0428    [ 0.0275, 0.1953]        338.0         .
+         sbp |        3    0.1109    0.0425    [ 0.0275, 0.1943]        438.0         .
+ diab1+diab2 |        1    0.1201    0.0260    [ 0.0690, 0.1711]        178.0         .
+ diab1+diab2 |        2    0.1198    0.0261    [ 0.0688, 0.1709]        338.0         .
+ diab1+diab2 |        3    0.1189    0.0260    [ 0.0681, 0.1698]        438.0         .
+------------------------------------------------------------------------------------
+Shapley PAFs: the extra PAF from also changing the factor, averaged over all 3! orders
+of changing the factors (Eide and Gefeller 1995); they add up to the joint PAF. Their
+CIs are on the PAF scale. The 6 other subset scenarios are in r(table)
+(option subsets displays them).
+Joint and subset rows: CI is computed on the log(1-PAF) scale and back-transformed.

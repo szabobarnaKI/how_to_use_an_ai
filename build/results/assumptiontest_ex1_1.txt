@@ -1,0 +1,34 @@
+------------------------------------------------------------------------------
+assumptiontest: Linear regression  (regress)
+  Estimation sample: 74 observations;  alpha = 0.05;  linearity: rcs
+  Plain continuous: weight  Categorical: foreign
+------------------------------------------------------------------------------
+  [VIOLATED] = critical assumption rejected (stops execution unless -continue-)
+  [FLAG] = non-critical test rejected;  [NOT TESTABLE] = cannot be tested on the data
+------------------------------------------------------------------------------
+  Model structure: linear regression (OLS), variance: ols
+
+  [VIOLATED] Linearity of the mean in weight (restricted cubic spline, 3 knots; Wald test of the non-linear term)
+      F(1,70) = 9.450  p = 0.003  (critical)
+  [OK] Constant error variance (Breusch-Pagan/Cook-Weisberg test against fitted values, iid form)
+      chi2(1) = 3.822  p = 0.051  (critical)
+  [FLAG] Functional form / omitted terms (Ramsey RESET, powers of the fitted values)
+      F(3,68) = 15.409  p = <0.001  (non-critical)
+  [FLAG] Normally distributed errors (skewness/kurtosis test of the residuals; matters mainly in small samples)
+      adj chi2(2) = 14.828  p = <0.001  (non-critical)
+  [OK] Multicollinearity: no variance inflation factor > 10
+      max VIF = 1.542  (non-critical)
+  [OK] Influential observations: no Cook's distance > 1
+      max Cook's D = 0.189  (non-critical)
+  [INFO] 2 observation(s) with |studentized residual| > 3 (information only)
+  [NOT TESTABLE] Independence of the errors (no unmodelled clustering or serial correlation)
+  [NOT TESTABLE] Conditional mean correctly specified: no omitted confounders, covariates exogenous and measured without error
+------------------------------------------------------------------------------
+Summary:  1 critical violation(s), 2 flag(s), 2 not testable, 0 not run
+  Critical violations: lin_weight
+  Flags: reset normal
+  Estimation results and e(sample) restored; postestimation commands can be used.
+------------------------------------------------------------------------------
+assumptiontest: 1 critical assumption(s) violated (lin_weight)
+  results are kept in r() and matrix atest_results; use option continue to proceed anyway
+r(459);

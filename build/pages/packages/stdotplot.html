@@ -1,0 +1,132 @@
+<h1>stdotplot</h1>
+<p class="lede">Draws the follow-up of every subject as a horizontal line, with markers for events, competing events and censoring.</p>
+@@PKBOX@@
+
+<h2 id="why">Why this command</h2>
+<p>Data with recurrent events, gaps, delayed entry and changing treatment are easy to get wrong in <code>stset</code>, and the tables that Stata prints rarely show the mistake. A picture of the individual histories does: an event after a death, a missing period or a patient with an unlikely number of events is seen at once.</p>
+<p>The graph is also useful in a paper or a talk, to explain how patients move between treatments, or to show how inverse probability weights change during follow-up.</p>
+
+<h2 id="syntax">Syntax</h2>
+[[code]]
+stdotplot [if] [in] [pweight] [, options]
+[[/code]]
+<table class="opts">
+  <thead><tr><th>Option</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>compete(numlist)</code></td><td>codes of the failure variable that are competing events</td></tr>
+    <tr><td><code>colorby(varname)</code></td><td>colour the lines by a variable that may change over time</td></tr>
+    <tr><td><code>wstyle(width | intensity)</code></td><td>show time-varying weights as line width or colour intensity</td></tr>
+    <tr><td><code>entry</code>, <code>nocensor</code></td><td>mark the start of follow-up; hide the censoring markers</td></tr>
+    <tr><td><code>sortby()</code>, <code>descending</code></td><td>order of the subjects; default is the end of follow-up</td></tr>
+    <tr><td><code>idlabel</code></td><td>show the subject identifiers</td></tr>
+  </tbody>
+</table>
+<p>The data must be <code>stset</code>. Any <code>twoway</code> option can be added.</p>
+
+<h2 id="examples">Examples</h2>
+<p>The code below simulates 40 patients with recurrent infections (status 1), death (2) and censoring (0). One patient is given an error on purpose: a death followed by more follow-up.</p>
+<details><summary>Show the code for the example data</summary>
+[[code]]
+clear
+set seed 20261118
+set obs 40
+gen long id = _n
+gen double t0e   = cond(runiform() < .25, .8*runiform(), 0)
+gen double tcens = t0e + 1 + 4*runiform()
+gen double tdth  = t0e + rexponential(6)
+gen double tend  = min(tcens, tdth)
+gen byte endst   = cond(tdth < tcens, 2, 0)
+tempfile base
+save `base'
+expand 10
+bysort id: gen double t = t0e + sum(rexponential(1.3))
+keep if t < tend
+gen byte status = 1
+keep id t0e t status
+append using `base'
+replace t      = tend  if missing(status)
+replace status = endst if missing(status)
+keep id t0e t status
+sort id t
+by id: gen double t0 = cond(_n == 1, t0e, t[_n-1])
+by id: replace t0 = t0 + .3*(t - t0) if id == 3 & _n == 2   // a gap
+by id: replace status = 2 if id == 3 & _n == 1              // the error
+[[/code]]
+</details>
+
+<h3 id="ex1">Example 1: Follow-up and events</h3>
+<p>Follow-up after a death is an error. An indicator for these records and <code>colorby()</code> show it in red.</p>
+[[code]]
+bysort id (t): gen byte afterdeath = sum(status[_n-1] == 2) > 0
+label define ad 0 "Follow-up" 1 "Error: follow-up after a death"
+label values afterdeath ad
+
+stset t, id(id) failure(status == 1) time0(t0) exit(time .)
+stdotplot, compete(2) colorby(afterdeath) colors(black red) lwidth(medthin)
+[[/code]]
+[[run]]
+wxfig stdotplot_basic
+[[/run]]
+[[fig stdotplot_basic|Each line is a patient. The death that is not at the end of follow-up has its own marker (diamond), and everything recorded after it is red.|Dot plot of 40 patients: black lines for follow-up, filled circles for events, triangles for deaths, open circles for censoring; in one patient the line and markers after a death are red]]
+
+<h3 id="ex2">Example 2: All events, or only the first?</h3>
+<p>An analysis of the time to the first event stops at that event. The same patients, in the same order, show how much is left out: the orange part of the right panel. Without <code>exit(time .)</code>, <code>stset</code> ends the follow-up at the first event.</p>
+[[code]]
+bysort id (t): gen double fup = t[_N]
+by id: gen byte afterfirst = sum(status[_n-1] == 1) > 0
+label define af 0 "Until the first event" 1 "After the first event"
+label values afterfirst af
+
+stset t, id(id) failure(status == 1) time0(t0)
+stdotplot, compete(2) sortby(fup) colorby(afterfirst) colors(black orange) ///
+    lwidth(medthin) legend(position(6) cols(2)) title("First event only") name(first, replace)
+
+stset t, id(id) failure(status == 1) time0(t0) exit(time .)
+stdotplot, compete(2) sortby(fup) colorby(afterfirst) colors(black orange) ///
+    lwidth(medthin) legend(position(6) cols(2)) title("All events") name(all, replace)
+
+graph combine first all, xcommon xsize(10) ysize(6)
+[[/code]]
+[[run]]
+wxfig stdotplot_first_all
+[[/run]]
+[[fig stdotplot_first_all|The same 40 patients analysed until the first event (left) and with all events (right). The follow-up and events after the first event are orange.|Two dot plots side by side: short black lines that end at the first event, and full lines whose part after the first event is orange]]
+
+<h3 id="ex3">Example 3: A treatment that changes over time</h3>
+<p>Split the follow-up into years and colour each year by the dose taken.</p>
+[[code]]
+stsplit period, at(1(1)6)
+gen byte dose = mod(period + id, 3)
+label define dl 0 "Low" 1 "Medium" 2 "High"
+label values dose dl
+stdotplot, compete(2) colorby(dose)
+[[/code]]
+[[run]]
+wxfig stdotplot_dose
+[[/run]]
+[[fig stdotplot_dose|Follow-up coloured by dose.|The same patients with lines coloured by dose: low, medium and high]]
+
+<h3 id="ex4">Example 4: Weights, and a closer look at some patients</h3>
+<p>Weights that change within a patient can't be given to <code>stset</code> together with <code>id()</code>. Give them to <code>stdotplot</code> instead. Here line width shows the weight, for the first 15 patients.</p>
+[[code]]
+gen double tstart = _t0
+gen double tstop  = _t
+gen double ipw = exp(rnormal(0, .5))
+replace ipw = . if runiform() < .05
+stset tstop, failure(status == 1) time0(tstart)
+stdotplot [pw=ipw] if id <= 15, id(id) compete(2) colorby(dose) wbins(3) idlabel entry
+[[/code]]
+[[run]]
+wxfig stdotplot_weights
+[[/run]]
+[[fig stdotplot_weights|Thicker lines are larger weights. Dotted lines have a missing weight.|Dot plot of 15 patients with identifiers, entry marks, colours by dose and line width by weight]]
+
+<h2 id="know">Good to know</h2>
+<ul>
+  <li>With several hundred patients the lines run together. Plot a sample, for example <code>if id &lt;= 100</code>.</li>
+  <li>Individual histories can identify patients. Check what you may publish before you use the graph of real data.</li>
+</ul>
+
+@@ORIGIN@@
+
+<p class="back"><a href="../packages.html">← Stata packages</a></p>

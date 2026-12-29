@@ -1,0 +1,32 @@
+  Profile-likelihood CI for theta: [ 3.024808,  4.483004]
+
+Cox regression with Breslow method for ties, EM estimation
+Gamma shared frailty                                Number of obs     =  1,583
+Group variable: ID                                  Number of groups  =    961
+                                                    Obs per group:   
+No. of subjects =     961                                         min =      1
+No. of failures =     622                                         avg =    1.6
+Time at risk    = 993,847                                         max =     27
+                                                    Wald chi2(3)      =  19.33
+Log likelihood = -3769.8701                         Prob > chi2       = 0.0002
+
+                                   (Std. err. adjusted for 961 clusters in ID)
+------------------------------------------------------------------------------
+             |               Robust
+          _t | Haz. ratio   std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         age |   1.030822   .0080992     3.86   0.000     1.015069    1.046819
+             |
+         sex |
+       Male  |   1.313216    .223237     1.60   0.109     .9411056    1.832459
+             |
+    diabetes |
+        Yes  |   1.076809   .3077215     0.26   0.796     .6150204    1.885333
+-------------+----------------------------------------------------------------
+       theta |   3.689069   .3698578                      3.024808    4.483004
+------------------------------------------------------------------------------
+LR test of theta=0: chibar2(01) = 637.82               Prob >= chibar2 = 0.000
+
+Note: Robust standard errors of hazard ratios allow for the estimation of theta and the frailties.
+Note: Standard error of theta from the profile likelihood.
+Note: 95% CI of theta from the profile likelihood.
