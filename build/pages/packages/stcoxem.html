@@ -8,13 +8,19 @@
 <table>
   <thead><tr><th>Subjects</th><th>Records</th><th><code>stcox, shared()</code></th><th><code>stcoxem</code></th></tr></thead>
   <tbody>
-    <tr><td>200</td><td>2,658</td><td>6 s</td><td>5 s</td></tr>
-    <tr><td>400</td><td>5,453</td><td>65 s</td><td>13 s</td></tr>
-    <tr><td>800</td><td>11,063</td><td>5 min 54 s</td><td>30 s</td></tr>
-    <tr><td>1,500</td><td>20,282</td><td>1 h 38 min</td><td>55 s</td></tr>
+    <tr><td>100</td><td>1,359</td><td>1.3 s</td><td>1.5 s</td></tr>
+    <tr><td>200</td><td>2,801</td><td>8 s</td><td>2.7 s</td></tr>
+    <tr><td>300</td><td>4,169</td><td>24 s</td><td>4.5 s</td></tr>
+    <tr><td>400</td><td>5,500</td><td>1 min 14 s</td><td>6 s</td></tr>
+    <tr><td>600</td><td>8,284</td><td>3 min 21 s</td><td>12 s</td></tr>
+    <tr><td>800</td><td>11,054</td><td>6 min 33 s</td><td>14 s</td></tr>
   </tbody>
 </table>
-<p class="note">Simulated data, six covariates; one run per size on my computer, Stata 19. The estimates of theta agreed to six digits or more.</p>
+<p class="note">Simulated data with recurrent events, two covariates; Stata 19 on my computer (4 processors). Fits under 30 seconds were run three times and the median is shown, longer fits were run once.</p>
+[[fig stcoxem_time_subjects|Run time by number of subjects, two covariates (logarithmic time axis).|Two lines on a logarithmic time axis. From 100 to 800 subjects, stcox rises from 1.3 seconds to 6 minutes 33 seconds and stcoxem from 1.5 to 14 seconds]]
+<p>With 100 subjects <code>stcox</code> is faster, from 150 subjects <code>stcoxem</code> is. More covariates hardly change the run time of <code>stcox</code>, while that of <code>stcoxem</code> about doubles from 2 to 12 covariates:</p>
+[[fig stcoxem_time_covariates|Run time by number of covariates with 100, 200 and 400 subjects (logarithmic time axis).|Three panels with two lines each. The run time of stcox is nearly constant from 2 to 12 covariates, that of stcoxem about doubles]]
+<p>The estimates agree. At 5 of the 28 combinations of subjects and covariates, <code>stcox</code> stopped slightly before the maximum, and theta differed by up to 0.0005. With stricter convergence limits for <code>stcox</code> there, the difference was below 0.000001.</p>
 <p>It also allows what <code>stcox</code> does not combine with <code>shared()</code>: strata, robust and cluster standard errors, and probability weights.</p>
 
 <h2 id="syntax">Syntax</h2>
